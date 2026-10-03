@@ -18,7 +18,7 @@ playground.xcworkspace
 .swiftpm/configuration/registries.json
 *.xcworkspace
 # Keep the project's embedded workspace (holds Package.resolved / shared settings)
-!PoloClub/PoloClub.xcodeproj/project.xcworkspace/
+!PoloClub.xcodeproj/project.xcworkspace/
 
 # Secrets
 .netrc

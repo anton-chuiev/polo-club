@@ -32,10 +32,9 @@ There is no real backend and no paid Apple Developer account. Everything runs on
 ```
 polo-club/
   CLAUDE.md, context/, docs/, .claude/
-  PoloClub/                     Xcode project
-    PoloClub.xcodeproj
-    PoloMember/  PoloMemberTests/  PoloMemberUITests/
-    PoloGuard/   PoloGuardTests/   PoloGuardUITests/
+  PoloClub.xcodeproj            Xcode project (repo root; context/ and docs/ shown as non-target folders)
+  PoloMember/  PoloMemberTests/  PoloMemberUITests/
+  PoloGuard/   PoloGuardTests/   PoloGuardUITests/
   Packages/PoloKit/             local SPM package (shared code)
 ```
 
