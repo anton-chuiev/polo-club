@@ -47,7 +47,7 @@ Unit tests are part of a feature, not a follow-up. A feature isn't done until it
 
 **Determinism is non-negotiable.** No network, no dependence on the wall clock. Drive timing through injected values (e.g. the debounce interval) and by releasing mocked calls explicitly — never by sleeping and hoping.
 
-**Conventions.** Swift Testing (`@Test`, `#expect`). PoloKit tests live in `Packages/PoloKit/Tests/<Module>Tests/`; app tests in `PoloClub/<App>Tests/`, mirroring the layer-first structure, with shared mocks in a `Mocks/` folder. One behavior per test, named for the behavior rather than the method. Assert on observable state and recorded calls, never private internals.
+**Conventions.** Swift Testing (`@Test`, `#expect`). PoloKit tests live in `Packages/PoloKit/Tests/<Module>Tests/`; app tests in `<App>Tests/`, mirroring the layer-first structure, with shared mocks in a `Mocks/` folder. One behavior per test, named for the behavior rather than the method. Assert on observable state and recorded calls, never private internals.
 
 **A test that resists being written cleanly is a finding about the production code.** Report it — don't contort the test around it, and don't silently "fix" the code.
 

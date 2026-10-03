@@ -49,7 +49,7 @@
 		F9A5FA673070F2F100FFA445 /* PoloMember.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PoloMember.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F9A5FA733070F2F800FFA445 /* PoloMemberTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PoloMemberTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		F9A5FA7D3070F2F800FFA445 /* PoloMemberUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PoloMemberUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		F9A5FA8E3070F44200FFA445 /* PoloKit */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = PoloKit; path = ../Packages/PoloKit; sourceTree = SOURCE_ROOT; };
+		F9A5FA8E3070F44200FFA445 /* PoloKit */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = PoloKit; path = Packages/PoloKit; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -81,6 +81,16 @@
 		F9A5FA803070F2F800FFA445 /* PoloMemberUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = PoloMemberUITests;
+			sourceTree = "<group>";
+		};
+		F9A5FACB3070F90700FFA445 /* context */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = context;
+			sourceTree = "<group>";
+		};
+		F9A5FACD3070F91200FFA445 /* docs */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = docs;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -136,6 +146,8 @@
 		F9A5FA053070F23B00FFA445 = {
 			isa = PBXGroup;
 			children = (
+				F9A5FACD3070F91200FFA445 /* docs */,
+				F9A5FACB3070F90700FFA445 /* context */,
 				F9A5FA8E3070F44200FFA445 /* PoloKit */,
 				F9A5FA3D3070F2BC00FFA445 /* PoloGuard */,
 				F9A5FA4B3070F2C000FFA445 /* PoloGuardTests */,
