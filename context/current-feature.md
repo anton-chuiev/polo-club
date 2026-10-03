@@ -1,30 +1,18 @@
-# Current Feature: Domain & Security
+# Current Feature
 
 ## Status
 
 <!-- Not Started|In Progress|Completed -->
 
-In Progress
+Not Started
 
 ## Goals
 
 <!-- Goals & requirements -->
 
-- Split PoloKit into `PoloDomain` + `PoloSecurity` targets under one `PoloKit` product (Xcode link unchanged)
-- Domain entities: `Member`, `Vehicle`, `Pass`, `PassKind`, `AccessDecision`, `DenyReason`
-- Device-bound rotating pass token: server-signed credential (Ed25519) + device signature over a 30s window; wire format `PC1.…`
-- `PassVerifier` — fully offline, ±1 window clock skew, revocation set, deterministic deny-reason order
-- `RotationWindow` (index + seconds remaining) and `QRCodeGenerator` (CoreImage)
-- Swift Testing coverage for every allow/deny path + QR round-trip
-
 ## Notes
 
 <!-- Any extra notes -->
-
-- Time is always injected — no wall-clock reads inside PoloSecurity
-- Signatures cover the exact received bytes (no JSON re-encoding before verify)
-- Out of scope: anti-passback, Keychain key storage, demo issuer key fixture, revocation sync
-- Spec: `context/features/domain-security-spec.md`
 
 ## History
 
@@ -36,3 +24,10 @@ In Progress
 
 ### 2026-10-03 — Project Setup — Completed
 Xcode project (PoloMember, PoloGuard, PoloKit), Claude context/skills adapted from rick-verse without CI, Claude Design prompts, private GitHub repo.
+
+### 2026-10-03 — Domain & Security — Completed
+PoloKit split into `PoloDomain` + `PoloSecurity`; device-bound rotating pass tokens (club-signed credential + device signature per 30s window, `PC1.` wire format) verified fully offline by `PassVerifier`; CoreImage QR generation. 24 Swift Testing tests.
+- Two signatures instead of TOTP: the guard holds only the club public key + revocation list, no member secrets; a screenshot dies in ~1 min, a copied credential fails on another device
+- Signatures cover the exact received bytes (no JSON re-encode); unknown claims version → `unsupportedVersion`, not `malformed`
+- Xcode project moved to repo root; package tests run from `Packages/PoloKit` (project-level PoloKit scheme has no test action)
+- Details: `context/features/domain-security-spec.md`
