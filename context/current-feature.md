@@ -52,3 +52,10 @@ New dependency-free `PoloDesign` module: club palette tokens (light + dark), spa
 - All text pairs meet WCAG AA: dark `primary` lifted to `#449874` with dark `onPrimary`; allow/amber chips use dark `onStatus`, only deny keeps white
 - Domain → component mappings (e.g. `ScanDecision` → `StatusChip.Status`) belong to the feature that first needs them
 - Details: `context/features/design-system-spec.md`
+
+### 2026-10-03 — Guard Scanner — Completed
+PoloGuard can now be used at a gate: guard sign-in with the session kept in the Keychain, VisionKit scanning (AVFoundation fallback), offline `PassVerifier` decision → local scan log → `syncNow`, and a full-screen ALLOW/DENY with haptics. DEBUG "Simulate scan" uses `DemoScanGenerator`. 6 new PoloKit tests (102 total) + 23 PoloGuard test functions.
+- Fails closed when the cached revocation list is unreadable. Denied scans are logged without a pass id (verifier limitation, carried over to feature 6). `AuthSession.onChange` keeps rotated tokens in the Keychain
+- Keychain tests live in the app test target: unhosted SPM tests get `-34018`
+- Free provisioning needed the bundle id moved to `com.antonchuiev.poloclub.*`. All scenarios verified on an iPhone XR (iOS 18.7) against a throwaway Mac QR tool (backlog #16)
+- Details: `context/features/guard-scanner-spec.md`

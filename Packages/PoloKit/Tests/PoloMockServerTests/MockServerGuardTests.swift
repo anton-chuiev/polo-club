@@ -38,6 +38,9 @@ struct MockServerGuardTests {
 
     @Test("Revocations are returned only after the client's cursor")
     func revocationsAfterCursor() async throws {
+        var seed = MockSeed.demo
+        seed.revokedPassIds = []
+        let server = MockServer(seed: seed)
         let first = UUID()
         let second = UUID()
         await server.revoke(passId: first)
@@ -51,5 +54,14 @@ struct MockServerGuardTests {
         #expect(try newer.decoded(RevocationListDTO.self).passIds == [second])
         #expect(try none.decoded(RevocationListDTO.self).passIds.isEmpty)
         #expect(try none.decoded(RevocationListDTO.self).cursor == 2)
+    }
+
+    @Test("Passes revoked in the seed are served from the first revocation pull")
+    func seededRevocations() async throws {
+        let response = try await server.send("GET", "/revocations", query: ["since": "0"], token: Demo.guardToken)
+
+        let list = try response.decoded(RevocationListDTO.self)
+        #expect(list.passIds == [Demo.revokedPassId])
+        #expect(list.cursor == 1)
     }
 }

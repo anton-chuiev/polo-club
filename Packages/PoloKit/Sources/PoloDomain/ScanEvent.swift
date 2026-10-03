@@ -24,3 +24,12 @@ public enum ScanDecision: Hashable, Codable, Sendable {
     case allowed
     case denied(DenyReason)
 }
+
+extension ScanDecision {
+    public init(_ decision: AccessDecision) {
+        switch decision {
+        case .allow: self = .allowed
+        case .deny(let reason): self = .denied(reason)
+        }
+    }
+}
