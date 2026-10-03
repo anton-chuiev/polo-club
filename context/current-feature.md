@@ -1,18 +1,31 @@
-# Current Feature
+# Current Feature: Offline Sync
 
 ## Status
 
 <!-- Not Started|In Progress|Completed -->
 
-Not Started
+In Progress
 
 ## Goals
 
 <!-- Goals & requirements -->
 
+- SwiftData persistence in `PoloData`: `ScanEventRecord` (unique idempotency key, `syncedAt == nil` = outbox), `RevokedPassRecord`, `SyncCursorRecord`; `PoloStore(inMemory:)`; all access through a `@ModelActor` `LocalStore`
+- `ScanLogRepository` (`record`, `recent`, `pendingCount`) and `RevocationRepository` (`revokedPassIds`) protocols in `PoloDomain`, SwiftData implementations in `PoloData`; `@Model` types never leave `PoloData`
+- `SyncEngine` actor: single-flight `syncNow()` — pull revocations by cursor, then push pending scans in batches of 50; `accepted` and `duplicates` both mark synced; periodic `start(interval:)`/`stop()` on an injected clock
+- Error policy: offline → quiet `.offline` report, nothing marked; 5xx/transport → `.failed` + `RetryPolicy` backoff on the loop; unauthorized/decoding → `.failed`; pending scans are never dropped
+- `ConflictResolver`: revocations server-wins (additive merge; server cursor regression → refetch from 0 and replace); scan events append-only, dedup by idempotency key
+- Swift Testing coverage: repositories, resolver, sync engine (offline, 5xx, duplicates, batching, single-flight), retry policy, one `MockServer` integration test
+
 ## Notes
 
 <!-- Any extra notes -->
+
+- Spec: `context/features/offline-sync-spec.md`
+- No UI (scan log/banner/Offline toggle = feature 6); no gate wiring (feature 5)
+- Member profile versioned LWW deferred to feature 8 — no profile write endpoint or `version` field yet
+- No `NWPathMonitor`: the mock server's offline mode is invisible to it; periodic loop + manual sync cover the demo
+- Tests: in-memory `ModelContainer`, existing `StubbedClient` with real wire JSON, injected clock, `Barrier` for single-flight — no sleeping
 
 ## History
 
