@@ -1,18 +1,30 @@
-# Current Feature
+# Current Feature: Domain & Security
 
 ## Status
 
 <!-- Not Started|In Progress|Completed -->
 
-Not Started
+In Progress
 
 ## Goals
 
 <!-- Goals & requirements -->
 
+- Split PoloKit into `PoloDomain` + `PoloSecurity` targets under one `PoloKit` product (Xcode link unchanged)
+- Domain entities: `Member`, `Vehicle`, `Pass`, `PassKind`, `AccessDecision`, `DenyReason`
+- Device-bound rotating pass token: server-signed credential (Ed25519) + device signature over a 30s window; wire format `PC1.…`
+- `PassVerifier` — fully offline, ±1 window clock skew, revocation set, deterministic deny-reason order
+- `RotationWindow` (index + seconds remaining) and `QRCodeGenerator` (CoreImage)
+- Swift Testing coverage for every allow/deny path + QR round-trip
+
 ## Notes
 
 <!-- Any extra notes -->
+
+- Time is always injected — no wall-clock reads inside PoloSecurity
+- Signatures cover the exact received bytes (no JSON re-encoding before verify)
+- Out of scope: anti-passback, Keychain key storage, demo issuer key fixture, revocation sync
+- Spec: `context/features/domain-security-spec.md`
 
 ## History
 
