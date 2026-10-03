@@ -1,36 +1,18 @@
-# Current Feature: Guard Log & Sync
+# Current Feature
 
 ## Status
 
 <!-- Not Started|In Progress|Completed -->
 
-In Progress
+Not Started
 
 ## Goals
 
 <!-- Goals & requirements -->
 
-- **Scan log screen** in PoloGuard: recent scans (time, gate, ALLOW/DENY + reason, short pass id) with a pending/synced state per entry, from `ScanLogRepository`
-- **Sync banner** at the gate: last sync outcome (synced / offline / pending count / failed), driven by `SyncReport`s
-- **Offline toggle** (guard-side demo switch) that puts the mock server/client offline, so the offline path can be shown live: scans keep working, log fills with pending, sync catches up when toggled back
-- **Anti-passback**: a pass that was already allowed at the gate is denied on a repeat entry within a window, decided offline from the local log
-- **Carry-over from feature 5:**
-  - `PassVerifier` returns the pass id on denies past the issuer check (revoked / expired / stale / wrong device), so denied scans are logged with it
-  - `SyncEngine` publishes run reports (`AsyncStream<SyncReport>`) — feeds the banner
-  - Coordinator signs out when a timer-run sync comes back `.unauthorized`
-- Unit tests (Swift Testing) for the new logic: verifier pass id on denies, report stream, anti-passback rule, log/banner view models
-
 ## Notes
 
 <!-- Any extra notes -->
-
-- Source: backlog row #6 (`context/features/backlog.md`); no separate spec yet — write `context/features/guard-log-sync-spec.md` during implementation, as for previous features
-- Offline scanning stays the critical requirement: nothing new may make a gate decision wait on the network
-- **Open questions (decide at `start`):**
-  - ~~Manual lookup~~ → **dropped from the MVP:** not in the brief, online-only so it adds nothing to the offline story, and it pulled in a SwiftData schema migration. Moved to the backlog's "After the MVP" section with the design and the migration findings
-  - ~~Anti-passback shape~~ → **decided:** hard deny `DenyReason.alreadyEntered` (entry-only scanning, no in/out state); only ALLOWED scans count; window injected, default 10 min; result screen shows when/where the pass already entered. Decided offline from the local log → per device only (other gates' scans aren't pulled — documented limitation). New `GateDecision` use case (verifier + revocations + log) in `PoloDomain` behind a `PassVerifying` protocol; `ScanLogRepository.lastAllowedScan(passId:after:)`. Out of scope: guard override, exit scanning
-  - ~~Offline toggle scope~~ → **decided:** flips `MockServer.setOffline` (the real `URLError` → `APIError.offline` → `SyncReport.offline` path, no client-side fake). DEBUG-only, in one "Demo" menu with Simulate scan. Every toggle triggers `syncNow()` so the banner (driven by the last `SyncReport`, not the toggle) updates at once and pending scans catch up without waiting for backoff. Not persisted (in-memory server starts online). Airplane mode has no effect on the in-process mock — not mirrored via `NWPathMonitor`
-- Denied scans before the verifier change keep `passId: nil` — no migration needed
 
 ## History
 
@@ -77,3 +59,10 @@ PoloGuard can now be used at a gate: guard sign-in with the session kept in the 
 - Keychain tests live in the app test target: unhosted SPM tests get `-34018`
 - Free provisioning needed the bundle id moved to `com.antonchuiev.poloclub.*`. All scenarios verified on an iPhone XR (iOS 18.7) against a throwaway Mac QR tool (backlog #16)
 - Details: `context/features/guard-scanner-spec.md`
+
+### 2026-10-03 — Guard Log & Sync — Completed
+PoloGuard shows the offline path: scan log with pending/synced state, a sync banner fed by `SyncEngine.reports()`, a DEBUG "Server offline" toggle, and anti-passback (`alreadyEntered` within 10 min) decided from the local log by a new `GateDecision` use case in `PoloDomain`. 10 new PoloKit tests (112 total) + 39 PoloGuard test functions.
+- Genuine denials (past the issuer signature) now carry the pass, so they're logged with its id; unreadable revocations or scan log fail closed. `.unauthorized` from any sync run signs out via `SyncStatusViewModel`
+- Manual plate/ID lookup dropped from the MVP (not in the brief, online-only, needed a SwiftData migration) → backlog "After the MVP", with two migration traps found by tests: Codable-enum attributes aren't filled by lightweight migration, and a model class shared by two schema versions breaks one of them
+- Anti-passback is per device (other gates' scans aren't pulled). Flow checked by hand in the simulator
+- Details: `context/features/guard-log-sync-spec.md`
