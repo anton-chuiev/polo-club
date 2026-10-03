@@ -217,6 +217,21 @@ struct SyncEngineTests {
 
         #expect(await sleeper.requested == [.seconds(60), .seconds(120), .seconds(30)])
     }
+
+    @Test("A started engine dropped without stop is released, ending its loop")
+    func droppedEngineIsReleased() async throws {
+        let sleeper = ManualSleeper()
+        let stub = StubbedClient { _ in SyncWire.revocations(cursor: 0) }
+        var engine: SyncEngine? = SyncEngine(api: stub.client, store: store, sleep: { await sleeper.sleep(for: $0) })
+        weak let released = engine
+
+        await engine?.start()
+        await sleeper.waitForRequests(1)
+        engine = nil
+        await sleeper.advance()
+
+        #expect(released == nil)
+    }
 }
 
 actor RequestCounter {

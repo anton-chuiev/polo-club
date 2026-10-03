@@ -65,11 +65,13 @@ public actor SyncEngine {
     }
 
     /// Syncs now and then every `interval`; after failed runs it waits per `retryPolicy` instead.
+    /// The loop holds the engine weakly, so an engine dropped without `stop()` is released and its loop ends.
     public func start(interval: Duration = .seconds(30)) {
         guard loop == nil else { return }
-        loop = Task {
+        let sleep = sleep
+        loop = Task { [weak self] in
             while !Task.isCancelled {
-                let delay = nextDelay(after: await syncNow(), interval: interval)
+                guard let delay = await self?.syncAndPlanNext(interval: interval) else { return }
                 do {
                     try await sleep(delay)
                 } catch {
@@ -79,6 +81,7 @@ public actor SyncEngine {
         }
     }
 
+    /// Stops future runs. A run already in progress finishes and saves its results.
     public func stop() {
         loop?.cancel()
         loop = nil
@@ -133,7 +136,8 @@ public actor SyncEngine {
         return uploaded
     }
 
-    private func nextDelay(after report: SyncReport, interval: Duration) -> Duration {
+    private func syncAndPlanNext(interval: Duration) async -> Duration {
+        let report = await syncNow()
         switch report.outcome {
         case .completed, .offline:
             consecutiveFailures = 0
