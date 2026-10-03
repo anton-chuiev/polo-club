@@ -45,3 +45,10 @@ Guard-side offline store in `PoloData`: SwiftData scan log (pending scans are th
 - `record` checks for an existing id instead of the `.unique` upsert, which would reset `syncedAt`; no per-record attempt count — backoff is per engine, from consecutive failed runs
 - Loop holds the engine weakly; single-flight tested by invariant (each scan uploaded exactly once), loop timing by a `ManualSleeper`
 - Details: `context/features/offline-sync-spec.md`
+
+### 2026-10-03 — Design System — Completed
+New dependency-free `PoloDesign` module: club palette tokens (light + dark), spacing/radius/tap-target/Dynamic Type font tokens, `GlassCard` (Liquid Glass on iOS 26, `.ultraThinMaterial` fallback), `PoloButtonStyle`, `StatusChip`, `PlateChip`, `Monogram`. No unit tests — no logic yet.
+- No Claude Design exports existed → fallback club palette from the brief
+- All text pairs meet WCAG AA: dark `primary` lifted to `#449874` with dark `onPrimary`; allow/amber chips use dark `onStatus`, only deny keeps white
+- Domain → component mappings (e.g. `ScanDecision` → `StatusChip.Status`) belong to the feature that first needs them
+- Details: `context/features/design-system-spec.md`
