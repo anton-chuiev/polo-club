@@ -1,5 +1,6 @@
 import Foundation
 import PoloData
+import PoloDomain
 import PoloMockServer
 import PoloSecurity
 
@@ -9,7 +10,7 @@ final class AppContainer {
     let auth: AuthSession
     let store: PoloStore
     let sync: SyncEngine
-    let verifier = PassVerifier(issuerPublicKey: ClubKeys.demoIssuerPublicKey)
+    let gate: GateDecision
     let sessionStore: any SecureValueStore<GuardSession>
     /// The session saved by an earlier launch — lets a guard keep scanning offline after a restart.
     let restoredSession: GuardSession?
@@ -41,7 +42,22 @@ final class AppContainer {
         self.api = api
         self.store = store
         sync = SyncEngine(api: api, store: store)
+        gate = GateDecision(
+            verifier: PassVerifier(issuerPublicKey: ClubKeys.demoIssuerPublicKey),
+            revocations: store.revocations,
+            scanLog: store.scanLog
+        )
     }
+
+    #if DEBUG
+    var isServerOffline: Bool {
+        get async { await server.isOffline }
+    }
+
+    func setServerOffline(_ isOffline: Bool) async {
+        await server.setOffline(isOffline)
+    }
+    #endif
 
     /// Keeps the Keychain copy in step with `AuthSession`, including token pairs rotated by a refresh.
     /// Sign-in saves the full session (with its gate) first; here only the tokens change.

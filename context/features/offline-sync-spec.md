@@ -76,7 +76,7 @@ Scans are append-only: a record is inserted once and only `syncedAt` changes aft
 - In-memory stores get a unique configuration name so parallel tests don't share one.
 
 ## Out of scope
-- UI: scan log, sync banner, Offline toggle, manual plate/ID lookup (feature 6).
+- UI: scan log, sync banner, Offline toggle (feature 6). Manual plate/ID lookup moved past the MVP (backlog).
 - Gate scanning and wiring `syncNow()` into the guard app (feature 5).
 - Member-side cache (profile, events, announcements) — added by the features that introduce those screens.
 - `NWPathMonitor` connectivity triggers — the mock server's offline mode is invisible to it; the periodic loop + manual sync cover the demo.

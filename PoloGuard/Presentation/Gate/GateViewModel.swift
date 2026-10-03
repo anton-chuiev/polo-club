@@ -1,10 +1,8 @@
 import Foundation
 import Observation
-import PoloData
 import PoloDomain
-import PoloSecurity
 
-/// The gate's scan pipeline: verify offline → record locally → nudge the sync engine.
+/// The gate's scan pipeline: decide offline → record locally → nudge the sync engine.
 /// The network is never on the path to a decision.
 @Observable
 final class GateViewModel {
@@ -12,38 +10,34 @@ final class GateViewModel {
         case scanning
         case verifying
         /// `isLogged` is false when the scan couldn't be written to the local log.
-        case decided(AccessDecision, isLogged: Bool)
-        /// The cached revocation list couldn't be read, so no decision was made — the gate fails closed.
-        case revocationListUnavailable
+        case decided(GateVerdict, isLogged: Bool)
+        /// The revocation list or scan log couldn't be read, so no decision was made — the gate fails closed.
+        case cannotVerify
     }
 
     let gateId: String
     private(set) var state = State.scanning
 
-    private let verifier: PassVerifier
-    private let revocations: any RevocationRepository
+    private let gate: GateDecision
     private let scanLog: any ScanLogRepository
-    private let sync: () async -> SyncReport
-    private let onUnauthorized: () async -> Void
+    private let sync: () async -> Void
     private let now: () -> Date
     private let makeEventId: () -> UUID
 
+    /// - Parameter sync: a session that expires during it is handled by `SyncStatusViewModel`,
+    ///   which sees every sync run's report.
     init(
         gateId: String,
-        verifier: PassVerifier,
-        revocations: any RevocationRepository,
+        gate: GateDecision,
         scanLog: any ScanLogRepository,
-        sync: @escaping () async -> SyncReport,
-        onUnauthorized: @escaping () async -> Void,
+        sync: @escaping () async -> Void,
         now: @escaping () -> Date = Date.init,
         makeEventId: @escaping () -> UUID = UUID.init
     ) {
         self.gateId = gateId
-        self.verifier = verifier
-        self.revocations = revocations
+        self.gate = gate
         self.scanLog = scanLog
         self.sync = sync
-        self.onUnauthorized = onUnauthorized
         self.now = now
         self.makeEventId = makeEventId
     }
@@ -58,44 +52,33 @@ final class GateViewModel {
         guard state == .scanning else { return }
         state = .verifying
 
-        let revokedPassIds: Set<UUID>
+        let scannedAt = now()
+        let verdict: GateVerdict
         do {
-            revokedPassIds = try await revocations.revokedPassIds()
+            verdict = try await gate.decide(payload: payload, at: scannedAt)
         } catch {
-            state = .revocationListUnavailable
+            state = .cannotVerify
             return
         }
 
-        let scannedAt = now()
-        let decision = verifier.verify(payload, at: scannedAt, revokedPassIds: revokedPassIds)
         let event = ScanEvent(
             id: makeEventId(),
-            passId: decision.passId,
+            passId: verdict.decision.pass?.id,
             gateId: gateId,
             scannedAt: scannedAt,
-            decision: ScanDecision(decision)
+            decision: ScanDecision(verdict.decision)
         )
         let isLogged = (try? await scanLog.record(event)) != nil
-        state = .decided(decision, isLogged: isLogged)
+        state = .decided(verdict, isLogged: isLogged)
 
         guard isLogged else { return }
-        if await sync().outcome == .failed(.unauthorized) {
-            await onUnauthorized()
-        }
+        await sync()
     }
 
     func nextScan() {
         switch state {
-        case .decided, .revocationListUnavailable: state = .scanning
+        case .decided, .cannotVerify: state = .scanning
         case .scanning, .verifying: break
         }
-    }
-}
-
-private extension AccessDecision {
-    /// Only an allowed pass is known to be genuine; a denied code's pass id can't be trusted.
-    var passId: UUID? {
-        guard case .allow(let pass) = self else { return nil }
-        return pass.id
     }
 }

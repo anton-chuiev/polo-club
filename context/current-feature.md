@@ -59,3 +59,10 @@ PoloGuard can now be used at a gate: guard sign-in with the session kept in the 
 - Keychain tests live in the app test target: unhosted SPM tests get `-34018`
 - Free provisioning needed the bundle id moved to `com.antonchuiev.poloclub.*`. All scenarios verified on an iPhone XR (iOS 18.7) against a throwaway Mac QR tool (backlog #16)
 - Details: `context/features/guard-scanner-spec.md`
+
+### 2026-10-03 — Guard Log & Sync — Completed
+PoloGuard shows the offline path: scan log with pending/synced state, a sync banner fed by `SyncEngine.reports()`, a DEBUG "Server offline" toggle, and anti-passback (`alreadyEntered` within 10 min) decided from the local log by a new `GateDecision` use case in `PoloDomain`. 10 new PoloKit tests (112 total) + 39 PoloGuard test functions.
+- Genuine denials (past the issuer signature) now carry the pass, so they're logged with its id; unreadable revocations or scan log fail closed. `.unauthorized` from any sync run signs out via `SyncStatusViewModel`
+- Manual plate/ID lookup dropped from the MVP (not in the brief, online-only, needed a SwiftData migration) → backlog "After the MVP", with two migration traps found by tests: Codable-enum attributes aren't filled by lightweight migration, and a model class shared by two schema versions breaks one of them
+- Anti-passback is per device (other gates' scans aren't pulled). Flow checked by hand in the simulator
+- Details: `context/features/guard-log-sync-spec.md`

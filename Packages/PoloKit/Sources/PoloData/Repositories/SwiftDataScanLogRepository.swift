@@ -1,3 +1,4 @@
+import Foundation
 import PoloDomain
 
 public struct SwiftDataScanLogRepository: ScanLogRepository {
@@ -13,5 +14,9 @@ public struct SwiftDataScanLogRepository: ScanLogRepository {
 
     public func pendingCount() async throws -> Int {
         try await store.pendingCount()
+    }
+
+    public func lastAllowedScan(passId: UUID, after date: Date) async throws -> ScanEvent? {
+        try await store.lastAllowedScan(passId: passId, after: date)
     }
 }

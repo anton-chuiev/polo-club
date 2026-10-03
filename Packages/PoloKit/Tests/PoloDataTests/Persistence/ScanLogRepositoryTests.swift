@@ -64,6 +64,32 @@ struct ScanLogRepositoryTests {
         #expect(try await store.scanLog.recent(limit: 1).first?.event == event)
     }
 
+    // MARK: - Anti-passback query
+
+    @Test("The last allowed scan is the newest allowed one of that pass after the date")
+    func lastAllowedScanIsNewest() async throws {
+        let passId = UUID()
+        let older = ScanEvent.fixture(offset: 10, passId: passId)
+        let newer = ScanEvent.fixture(offset: 20, passId: passId)
+        try await store.scanLog.record(older)
+        try await store.scanLog.record(newer)
+
+        let last = try await store.scanLog.lastAllowedScan(passId: passId, after: ScanEvent.fixture(offset: 0).scannedAt)
+
+        #expect(last == newer)
+    }
+
+    @Test("Denied scans, other passes and scans at or before the date don't count")
+    func lastAllowedScanIgnoresOthers() async throws {
+        let passId = UUID()
+        let cutoff = ScanEvent.fixture(offset: 10).scannedAt
+        try await store.scanLog.record(.fixture(offset: 20, passId: passId, decision: .denied(.staleCode)))
+        try await store.scanLog.record(.fixture(offset: 20, passId: UUID()))
+        try await store.scanLog.record(.fixture(offset: 10, passId: passId))
+
+        #expect(try await store.scanLog.lastAllowedScan(passId: passId, after: cutoff) == nil)
+    }
+
     @Test("A fresh store has no revocations")
     func freshStoreHasNoRevocations() async throws {
         #expect(try await store.revocations.revokedPassIds().isEmpty)

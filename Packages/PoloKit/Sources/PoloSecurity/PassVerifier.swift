@@ -4,7 +4,7 @@ import PoloDomain
 
 /// Guard device side: decides ALLOW/DENY fully offline.
 /// Needs only the club's public key and the locally cached revocation list — no member secrets.
-public struct PassVerifier: Sendable {
+public struct PassVerifier: PassVerifying {
     private let issuerPublicKey: Curve25519.Signing.PublicKey
     private let window: RotationWindow
     private let skewTolerance: UInt64
@@ -21,41 +21,42 @@ public struct PassVerifier: Sendable {
         self.skewTolerance = skewTolerance
     }
 
-    /// Checks run in `DenyReason` order; the first failure wins.
+    /// Checks run in `DenyReason` order; the first failure wins. Denials past the issuer check carry the pass:
+    /// its bytes are club-signed, so the pass is genuine even when this presentation of it isn't acceptable.
     public func verify(_ payload: String, at date: Date, revokedPassIds: Set<UUID>) -> AccessDecision {
         let token: PresentationToken
         do {
             token = try PresentationToken(decoding: payload)
         } catch {
-            return .deny(error == .unsupportedVersion ? .unsupportedVersion : .malformed)
+            return .deny(error == .unsupportedVersion ? .unsupportedVersion : .malformed, pass: nil)
         }
 
         guard issuerPublicKey.isValidSignature(token.credential.signature, for: token.credential.payload) else {
-            return .deny(.invalidIssuerSignature)
+            return .deny(.invalidIssuerSignature, pass: nil)
         }
         // Past this point the bytes are genuinely club-issued, so a failure means a server bug, not an attack.
         guard let claims = try? CredentialClaims.decode(token.credential.payload) else {
-            return .deny(.malformed)
+            return .deny(.malformed, pass: nil)
         }
         guard claims.version == CredentialClaims.currentVersion else {
-            return .deny(.unsupportedVersion)
+            return .deny(.unsupportedVersion, pass: nil)
         }
         guard let pass = claims.pass,
               let deviceKey = try? Curve25519.Signing.PublicKey(rawRepresentation: claims.devicePublicKey)
         else {
-            return .deny(.malformed)
+            return .deny(.malformed, pass: nil)
         }
         guard deviceKey.isValidSignature(token.deviceSignature, for: token.deviceMessage) else {
-            return .deny(.invalidDeviceSignature)
+            return .deny(.invalidDeviceSignature, pass: pass)
         }
 
         let current = window.index(at: date)
         let drift = current > token.window ? current - token.window : token.window - current
-        guard drift <= skewTolerance else { return .deny(.staleCode) }
+        guard drift <= skewTolerance else { return .deny(.staleCode, pass: pass) }
 
-        guard date >= pass.validFrom else { return .deny(.notYetValid) }
-        guard date < pass.validUntil else { return .deny(.expired) }
-        guard revokedPassIds.contains(pass.id) == false else { return .deny(.revoked) }
+        guard date >= pass.validFrom else { return .deny(.notYetValid, pass: pass) }
+        guard date < pass.validUntil else { return .deny(.expired, pass: pass) }
+        guard revokedPassIds.contains(pass.id) == false else { return .deny(.revoked, pass: pass) }
 
         return .allow(pass)
     }

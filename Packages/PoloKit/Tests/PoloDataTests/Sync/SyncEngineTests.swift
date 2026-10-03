@@ -190,6 +190,23 @@ struct SyncEngineTests {
         #expect(uploaded.sorted { $0.uuidString < $1.uuidString } == events.map(\.id).sorted { $0.uuidString < $1.uuidString })
     }
 
+    @Test("Every subscriber receives each run's report")
+    func publishesReportsToSubscribers() async throws {
+        try await record([.fixture()])
+        let stub = StubbedClient { request in
+            request.path == "/revocations" ? SyncWire.revocations([UUID()], cursor: 1) : SyncWire.acceptAll(request)
+        }
+        let engine = makeEngine(stub)
+        var first = await engine.reports().makeAsyncIterator()
+        var second = await engine.reports().makeAsyncIterator()
+
+        let report = await engine.syncNow()
+
+        #expect(report == SyncReport(revocationsAdded: 1, eventsUploaded: 1, outcome: .completed))
+        #expect(await first.next() == report)
+        #expect(await second.next() == report)
+    }
+
     @Test("The periodic loop backs off after failed runs and returns to the interval after a success")
     func loopBacksOffThenRecovers() async throws {
         let sleeper = ManualSleeper()

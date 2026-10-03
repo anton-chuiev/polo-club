@@ -48,7 +48,7 @@ Only what the endpoints below need:
 | `GET /revocations?since=<cursor>` → `{passIds, cursor}` | guard | offline sync (3) |
 | `POST /scan-events` `{events: [...]}` → `{accepted: [id], duplicates: [id]}` | guard | outbox upload (3, 6) |
 
-Events, announcements, sponsorship, profile updates and plate lookup are added by their own features.
+Events, announcements, sponsorship and profile updates are added by their own features (plate lookup moved past the MVP).
 
 ## Mock server (PoloMockServer)
 

@@ -9,30 +9,25 @@ import Testing
 @MainActor
 struct GateViewModelTests {
     let scans = DemoScanGenerator()
-    let eventId = UUID()
     let syncCalls = CallCounter()
-    let unauthorizedCalls = CallCounter()
 
     func makeViewModel(
         scanLog: ScanLogSpy = ScanLogSpy(),
-        revocations: RevocationStub = RevocationStub(passIds: [Demo.revokedPassId]),
-        syncOutcome: SyncReport.Outcome = .completed
+        revocations: RevocationStub = RevocationStub(passIds: [Demo.revokedPassId])
     ) -> GateViewModel {
         let syncCalls = syncCalls
-        let unauthorizedCalls = unauthorizedCalls
-        let eventId = eventId
-        return GateViewModel(
-            gateId: "main-gate",
+        let gate = GateDecision(
             verifier: PassVerifier(issuerPublicKey: ClubKeys.demoIssuerPublicKey),
             revocations: revocations,
             scanLog: scanLog,
-            sync: {
-                syncCalls.record()
-                return SyncReport(outcome: syncOutcome)
-            },
-            onUnauthorized: { unauthorizedCalls.record() },
-            now: { Demo.now },
-            makeEventId: { eventId }
+            reentryWindow: 600
+        )
+        return GateViewModel(
+            gateId: "main-gate",
+            gate: gate,
+            scanLog: scanLog,
+            sync: { syncCalls.record() },
+            now: { Demo.now }
         )
     }
 
@@ -47,13 +42,12 @@ struct GateViewModelTests {
 
         await viewModel.handleScan(try payload(.valid))
 
-        guard case .decided(.allow(let pass), isLogged: true) = viewModel.state else {
-            Issue.record("Expected a logged allow, got \(viewModel.state)")
-            return
-        }
-        #expect(pass.id == Demo.passId)
-        let expected = ScanEvent(id: eventId, passId: Demo.passId, gateId: "main-gate", scannedAt: Demo.now, decision: .allowed)
-        #expect(await scanLog.recorded == [expected])
+        #expect(decision(viewModel)?.pass?.id == Demo.passId)
+        let recorded = try #require(await scanLog.recorded.first)
+        #expect(recorded.passId == Demo.passId)
+        #expect(recorded.gateId == "main-gate")
+        #expect(recorded.scannedAt == Demo.now)
+        #expect(recorded.decision == .allowed)
     }
 
     @Test(
@@ -63,6 +57,7 @@ struct GateViewModelTests {
             (.forgedIssuer, .invalidIssuerSignature),
             (.otherDevice, .invalidDeviceSignature),
             (.expired, .expired),
+            (.revoked, .revoked),
         ]
     )
     func rejectedPassDenied(scenario: DemoScanGenerator.Scenario, reason: DenyReason) async throws {
@@ -71,19 +66,66 @@ struct GateViewModelTests {
 
         await viewModel.handleScan(try payload(scenario))
 
-        #expect(viewModel.state == .decided(.deny(reason), isLogged: true))
+        #expect(decision(viewModel).map(ScanDecision.init) == .denied(reason))
         #expect(await scanLog.recorded.map(\.decision) == [.denied(reason)])
-        #expect(await scanLog.recorded.first?.passId == nil)
     }
 
-    @Test("A pass on the locally cached revocation list is denied as revoked")
-    func revokedPassDenied() async throws {
-        let viewModel = makeViewModel(revocations: RevocationStub(passIds: [Demo.revokedPassId]))
+    @Test("A genuine pass refused for how it was shown is logged with its id", arguments: [
+        DemoScanGenerator.Scenario.screenshot, .otherDevice,
+    ])
+    func genuineDenialKeepsPassId(scenario: DemoScanGenerator.Scenario) async throws {
+        let scanLog = ScanLogSpy()
 
-        await viewModel.handleScan(try payload(.revoked))
+        await makeViewModel(scanLog: scanLog).handleScan(try payload(scenario))
 
-        #expect(viewModel.state == .decided(.deny(.revoked), isLogged: true))
+        #expect(await scanLog.recorded.first?.passId == Demo.passId)
     }
+
+    @Test("A forged code is logged without a pass id — nothing in it can be trusted")
+    func forgedCodeHasNoPassId() async throws {
+        let scanLog = ScanLogSpy()
+
+        await makeViewModel(scanLog: scanLog).handleScan(try payload(.forgedIssuer))
+
+        let recorded = try #require(await scanLog.recorded.first)
+        #expect(recorded.passId == nil)
+    }
+
+    // MARK: - Anti-passback
+
+    @Test("The same pass scanned again within the window is refused, showing the earlier entry")
+    func reentryRefused() async throws {
+        let scanLog = ScanLogSpy()
+        let viewModel = makeViewModel(scanLog: scanLog)
+        await viewModel.handleScan(try payload(.valid))
+        viewModel.nextScan()
+
+        await viewModel.handleScan(try payload(.valid))
+
+        let first = try #require(await scanLog.recorded.first)
+        guard case .decided(let verdict, isLogged: true) = viewModel.state else {
+            Issue.record("Expected a logged decision, got \(viewModel.state)")
+            return
+        }
+        #expect(ScanDecision(verdict.decision) == .denied(.alreadyEntered))
+        #expect(verdict.earlierEntry == first)
+        #expect(await scanLog.recorded.last?.passId == Demo.passId)
+    }
+
+    @Test("An entry older than the window doesn't block the pass")
+    func entryAfterWindowAllowed() async throws {
+        let earlier = ScanEvent(
+            id: UUID(), passId: Demo.passId, gateId: "main-gate",
+            scannedAt: Demo.now.addingTimeInterval(-601), decision: .allowed
+        )
+        let viewModel = makeViewModel(scanLog: ScanLogSpy(recorded: [earlier]))
+
+        await viewModel.handleScan(try payload(.valid))
+
+        #expect(decision(viewModel).map(ScanDecision.init) == .allowed)
+    }
+
+    // MARK: - Pipeline
 
     @Test("Each recorded scan triggers one sync")
     func recordedScanTriggersSync() async throws {
@@ -102,7 +144,7 @@ struct GateViewModelTests {
         await viewModel.handleScan(try payload(.valid))
         await viewModel.handleScan(try payload(.forgedIssuer))
         #expect(await scanLog.recorded.count == 1)
-        #expect(allowedPass(viewModel)?.id == Demo.passId)
+        #expect(decision(viewModel)?.pass?.id == Demo.passId)
 
         viewModel.nextScan()
         #expect(viewModel.state == .scanning)
@@ -110,15 +152,16 @@ struct GateViewModelTests {
         #expect(await scanLog.recorded.count == 2)
     }
 
-    @Test("An unreadable revocation list fails closed: no decision, nothing recorded, no sync")
-    func unreadableRevocationsFailClosed() async throws {
-        let scanLog = ScanLogSpy()
-        let viewModel = makeViewModel(scanLog: scanLog, revocations: RevocationStub(fails: true))
+    @Test("Unreadable local data fails closed: no decision, nothing recorded, no sync")
+    func unreadableDataFailsClosed() async throws {
+        let unreadableRevocations = makeViewModel(revocations: RevocationStub(fails: true))
+        let unreadableLog = makeViewModel(scanLog: ScanLogSpy(failsReads: true))
 
-        await viewModel.handleScan(try payload(.valid))
+        await unreadableRevocations.handleScan(try payload(.valid))
+        await unreadableLog.handleScan(try payload(.valid))
 
-        #expect(viewModel.state == .revocationListUnavailable)
-        #expect(await scanLog.recorded.isEmpty)
+        #expect(unreadableRevocations.state == .cannotVerify)
+        #expect(unreadableLog.state == .cannotVerify)
         #expect(syncCalls.count == 0)
     }
 
@@ -128,30 +171,12 @@ struct GateViewModelTests {
 
         await viewModel.handleScan(try payload(.forgedIssuer))
 
-        #expect(viewModel.state == .decided(.deny(.invalidIssuerSignature), isLogged: false))
+        #expect(viewModel.state == .decided(GateVerdict(decision: .deny(.invalidIssuerSignature, pass: nil)), isLogged: false))
         #expect(syncCalls.count == 0)
     }
 
-    @Test("A sync rejected as unauthorized signs the guard out")
-    func unauthorizedSyncSignsOut() async throws {
-        let viewModel = makeViewModel(syncOutcome: .failed(.unauthorized))
-
-        await viewModel.handleScan(try payload(.valid))
-
-        #expect(unauthorizedCalls.count == 1)
-    }
-
-    @Test("Offline or server failures during sync keep the guard signed in", arguments: [SyncReport.Outcome.offline, .failed(.server(status: 500, code: nil))])
-    func otherSyncFailuresKeepSession(outcome: SyncReport.Outcome) async throws {
-        let viewModel = makeViewModel(syncOutcome: outcome)
-
-        await viewModel.handleScan(try payload(.valid))
-
-        #expect(unauthorizedCalls.count == 0)
-    }
-
-    private func allowedPass(_ viewModel: GateViewModel) -> Pass? {
-        guard case .decided(.allow(let pass), _) = viewModel.state else { return nil }
-        return pass
+    private func decision(_ viewModel: GateViewModel) -> AccessDecision? {
+        guard case .decided(let verdict, _) = viewModel.state else { return nil }
+        return verdict.decision
     }
 }

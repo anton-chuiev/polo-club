@@ -59,13 +59,13 @@ struct ScanResultView: View {
 
 #Preview("Allowed") {
     let pass = Pass(id: UUID(), memberId: UUID(), kind: .member, validFrom: .now, validUntil: .now.addingTimeInterval(86_400 * 90))
-    if let content = ScanResultContent(.decided(.allow(pass), isLogged: true)) {
+    if let content = ScanResultContent(.decided(GateVerdict(decision: .allow(pass)), isLogged: true)) {
         ScanResultView(content: content) {}
     }
 }
 
 #Preview("Denied") {
-    if let content = ScanResultContent(.decided(.deny(.staleCode), isLogged: false)) {
+    if let content = ScanResultContent(.decided(GateVerdict(decision: .deny(.staleCode, pass: nil)), isLogged: false)) {
         ScanResultView(content: content) {}
             .preferredColorScheme(.dark)
     }
