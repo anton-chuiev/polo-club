@@ -13,6 +13,8 @@ public enum APIError: Error, Equatable, Sendable {
     case decoding
     /// The request couldn't be built (bad path or unencodable body) — a programming error.
     case invalidRequest
+    /// The caller's task was cancelled — a lifecycle event, not a failure to show the user.
+    case cancelled
     /// A transport failure other than lost connectivity (timeout, TLS, cancellation…).
     case transport(URLError.Code)
 }
@@ -27,6 +29,7 @@ extension APIError: LocalizedError {
         case .server(let status, _): "The club server returned an error (\(status))."
         case .decoding: "The club server sent an unexpected response."
         case .invalidRequest: "The request couldn't be created."
+        case .cancelled: "The request was cancelled."
         case .transport: "The connection to the club server failed."
         }
     }
@@ -37,6 +40,8 @@ extension APIError {
         switch error.code {
         case .notConnectedToInternet, .networkConnectionLost, .dataNotAllowed:
             self = .offline
+        case .cancelled:
+            self = .cancelled
         default:
             self = .transport(error.code)
         }

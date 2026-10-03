@@ -42,11 +42,12 @@ public final class MockURLProtocol: URLProtocol, @unchecked Sendable {
         loading = Task {
             do {
                 let response = try await handler(mockRequest)
+                // After `stopLoading` the protocol must not talk to its client again.
+                guard !Task.isCancelled else { return }
                 finish(with: response, url: url)
-            } catch let error as URLError {
-                client?.urlProtocol(self, didFailWithError: error)
             } catch {
-                client?.urlProtocol(self, didFailWithError: URLError(.unknown))
+                guard !Task.isCancelled else { return }
+                client?.urlProtocol(self, didFailWithError: error as? URLError ?? URLError(.unknown))
             }
         }
     }

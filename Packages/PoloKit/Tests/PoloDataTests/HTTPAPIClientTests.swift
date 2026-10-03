@@ -167,10 +167,11 @@ struct HTTPAPIClientTests {
     }
 
     @Test(
-        "Transport failures map to offline or transport",
+        "Transport failures map to offline, cancelled or transport",
         arguments: [
             (URLError.Code.notConnectedToInternet, APIError.offline),
             (.networkConnectionLost, .offline),
+            (.cancelled, .cancelled),
             (.timedOut, .transport(.timedOut)),
         ]
     )
