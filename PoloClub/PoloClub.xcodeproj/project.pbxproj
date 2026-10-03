@@ -1,0 +1,1033 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		F9A5FA913070F46B00FFA445 /* PoloKit in Frameworks */ = {isa = PBXBuildFile; productRef = F9A5FA903070F46B00FFA445 /* PoloKit */; };
+		F9A5FA933070F47200FFA445 /* PoloKit in Frameworks */ = {isa = PBXBuildFile; productRef = F9A5FA923070F47200FFA445 /* PoloKit */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		F9A5FA493070F2C000FFA445 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = F9A5FA063070F23B00FFA445 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F9A5FA3B3070F2BC00FFA445;
+			remoteInfo = PoloGuard;
+		};
+		F9A5FA533070F2C000FFA445 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = F9A5FA063070F23B00FFA445 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F9A5FA3B3070F2BC00FFA445;
+			remoteInfo = PoloGuard;
+		};
+		F9A5FA743070F2F800FFA445 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = F9A5FA063070F23B00FFA445 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F9A5FA663070F2F100FFA445;
+			remoteInfo = PoloMember;
+		};
+		F9A5FA7E3070F2F800FFA445 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = F9A5FA063070F23B00FFA445 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F9A5FA663070F2F100FFA445;
+			remoteInfo = PoloMember;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		F9A5FA3C3070F2BC00FFA445 /* PoloGuard.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PoloGuard.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F9A5FA483070F2C000FFA445 /* PoloGuardTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PoloGuardTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		F9A5FA523070F2C000FFA445 /* PoloGuardUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PoloGuardUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		F9A5FA673070F2F100FFA445 /* PoloMember.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PoloMember.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F9A5FA733070F2F800FFA445 /* PoloMemberTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PoloMemberTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		F9A5FA7D3070F2F800FFA445 /* PoloMemberUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PoloMemberUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		F9A5FA8E3070F44200FFA445 /* PoloKit */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = PoloKit; path = ../Packages/PoloKit; sourceTree = SOURCE_ROOT; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		F9A5FA3D3070F2BC00FFA445 /* PoloGuard */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = PoloGuard;
+			sourceTree = "<group>";
+		};
+		F9A5FA4B3070F2C000FFA445 /* PoloGuardTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = PoloGuardTests;
+			sourceTree = "<group>";
+		};
+		F9A5FA553070F2C000FFA445 /* PoloGuardUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = PoloGuardUITests;
+			sourceTree = "<group>";
+		};
+		F9A5FA683070F2F200FFA445 /* PoloMember */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = PoloMember;
+			sourceTree = "<group>";
+		};
+		F9A5FA763070F2F800FFA445 /* PoloMemberTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = PoloMemberTests;
+			sourceTree = "<group>";
+		};
+		F9A5FA803070F2F800FFA445 /* PoloMemberUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = PoloMemberUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		F9A5FA393070F2BC00FFA445 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F9A5FA913070F46B00FFA445 /* PoloKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F9A5FA453070F2C000FFA445 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F9A5FA4F3070F2C000FFA445 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F9A5FA643070F2F100FFA445 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F9A5FA933070F47200FFA445 /* PoloKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F9A5FA703070F2F800FFA445 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F9A5FA7A3070F2F800FFA445 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		F9A5FA053070F23B00FFA445 = {
+			isa = PBXGroup;
+			children = (
+				F9A5FA8E3070F44200FFA445 /* PoloKit */,
+				F9A5FA3D3070F2BC00FFA445 /* PoloGuard */,
+				F9A5FA4B3070F2C000FFA445 /* PoloGuardTests */,
+				F9A5FA553070F2C000FFA445 /* PoloGuardUITests */,
+				F9A5FA683070F2F200FFA445 /* PoloMember */,
+				F9A5FA763070F2F800FFA445 /* PoloMemberTests */,
+				F9A5FA803070F2F800FFA445 /* PoloMemberUITests */,
+				F9A5FA8F3070F46B00FFA445 /* Frameworks */,
+				F9A5FA0F3070F23B00FFA445 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		F9A5FA0F3070F23B00FFA445 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F9A5FA3C3070F2BC00FFA445 /* PoloGuard.app */,
+				F9A5FA483070F2C000FFA445 /* PoloGuardTests.xctest */,
+				F9A5FA523070F2C000FFA445 /* PoloGuardUITests.xctest */,
+				F9A5FA673070F2F100FFA445 /* PoloMember.app */,
+				F9A5FA733070F2F800FFA445 /* PoloMemberTests.xctest */,
+				F9A5FA7D3070F2F800FFA445 /* PoloMemberUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		F9A5FA8F3070F46B00FFA445 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		F9A5FA3B3070F2BC00FFA445 /* PoloGuard */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F9A5FA5A3070F2C000FFA445 /* Build configuration list for PBXNativeTarget "PoloGuard" */;
+			buildPhases = (
+				F9A5FA383070F2BC00FFA445 /* Sources */,
+				F9A5FA393070F2BC00FFA445 /* Frameworks */,
+				F9A5FA3A3070F2BC00FFA445 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				F9A5FA3D3070F2BC00FFA445 /* PoloGuard */,
+			);
+			name = PoloGuard;
+			packageProductDependencies = (
+				F9A5FA903070F46B00FFA445 /* PoloKit */,
+			);
+			productName = PoloGuard;
+			productReference = F9A5FA3C3070F2BC00FFA445 /* PoloGuard.app */;
+			productType = "com.apple.product-type.application";
+		};
+		F9A5FA473070F2C000FFA445 /* PoloGuardTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F9A5FA5D3070F2C000FFA445 /* Build configuration list for PBXNativeTarget "PoloGuardTests" */;
+			buildPhases = (
+				F9A5FA443070F2C000FFA445 /* Sources */,
+				F9A5FA453070F2C000FFA445 /* Frameworks */,
+				F9A5FA463070F2C000FFA445 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				F9A5FA4A3070F2C000FFA445 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				F9A5FA4B3070F2C000FFA445 /* PoloGuardTests */,
+			);
+			name = PoloGuardTests;
+			packageProductDependencies = (
+			);
+			productName = PoloGuardTests;
+			productReference = F9A5FA483070F2C000FFA445 /* PoloGuardTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		F9A5FA513070F2C000FFA445 /* PoloGuardUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F9A5FA603070F2C000FFA445 /* Build configuration list for PBXNativeTarget "PoloGuardUITests" */;
+			buildPhases = (
+				F9A5FA4E3070F2C000FFA445 /* Sources */,
+				F9A5FA4F3070F2C000FFA445 /* Frameworks */,
+				F9A5FA503070F2C000FFA445 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				F9A5FA543070F2C000FFA445 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				F9A5FA553070F2C000FFA445 /* PoloGuardUITests */,
+			);
+			name = PoloGuardUITests;
+			packageProductDependencies = (
+			);
+			productName = PoloGuardUITests;
+			productReference = F9A5FA523070F2C000FFA445 /* PoloGuardUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		F9A5FA663070F2F100FFA445 /* PoloMember */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F9A5FA853070F2F800FFA445 /* Build configuration list for PBXNativeTarget "PoloMember" */;
+			buildPhases = (
+				F9A5FA633070F2F100FFA445 /* Sources */,
+				F9A5FA643070F2F100FFA445 /* Frameworks */,
+				F9A5FA653070F2F100FFA445 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				F9A5FA683070F2F200FFA445 /* PoloMember */,
+			);
+			name = PoloMember;
+			packageProductDependencies = (
+				F9A5FA923070F47200FFA445 /* PoloKit */,
+			);
+			productName = PoloMember;
+			productReference = F9A5FA673070F2F100FFA445 /* PoloMember.app */;
+			productType = "com.apple.product-type.application";
+		};
+		F9A5FA723070F2F800FFA445 /* PoloMemberTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F9A5FA883070F2F800FFA445 /* Build configuration list for PBXNativeTarget "PoloMemberTests" */;
+			buildPhases = (
+				F9A5FA6F3070F2F800FFA445 /* Sources */,
+				F9A5FA703070F2F800FFA445 /* Frameworks */,
+				F9A5FA713070F2F800FFA445 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				F9A5FA753070F2F800FFA445 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				F9A5FA763070F2F800FFA445 /* PoloMemberTests */,
+			);
+			name = PoloMemberTests;
+			packageProductDependencies = (
+			);
+			productName = PoloMemberTests;
+			productReference = F9A5FA733070F2F800FFA445 /* PoloMemberTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		F9A5FA7C3070F2F800FFA445 /* PoloMemberUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F9A5FA8B3070F2F800FFA445 /* Build configuration list for PBXNativeTarget "PoloMemberUITests" */;
+			buildPhases = (
+				F9A5FA793070F2F800FFA445 /* Sources */,
+				F9A5FA7A3070F2F800FFA445 /* Frameworks */,
+				F9A5FA7B3070F2F800FFA445 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				F9A5FA7F3070F2F800FFA445 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				F9A5FA803070F2F800FFA445 /* PoloMemberUITests */,
+			);
+			name = PoloMemberUITests;
+			packageProductDependencies = (
+			);
+			productName = PoloMemberUITests;
+			productReference = F9A5FA7D3070F2F800FFA445 /* PoloMemberUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		F9A5FA063070F23B00FFA445 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2630;
+				LastUpgradeCheck = 2630;
+				TargetAttributes = {
+					F9A5FA3B3070F2BC00FFA445 = {
+						CreatedOnToolsVersion = 26.3;
+					};
+					F9A5FA473070F2C000FFA445 = {
+						CreatedOnToolsVersion = 26.3;
+						TestTargetID = F9A5FA3B3070F2BC00FFA445;
+					};
+					F9A5FA513070F2C000FFA445 = {
+						CreatedOnToolsVersion = 26.3;
+						TestTargetID = F9A5FA3B3070F2BC00FFA445;
+					};
+					F9A5FA663070F2F100FFA445 = {
+						CreatedOnToolsVersion = 26.3;
+					};
+					F9A5FA723070F2F800FFA445 = {
+						CreatedOnToolsVersion = 26.3;
+						TestTargetID = F9A5FA663070F2F100FFA445;
+					};
+					F9A5FA7C3070F2F800FFA445 = {
+						CreatedOnToolsVersion = 26.3;
+						TestTargetID = F9A5FA663070F2F100FFA445;
+					};
+				};
+			};
+			buildConfigurationList = F9A5FA093070F23B00FFA445 /* Build configuration list for PBXProject "PoloClub" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = F9A5FA053070F23B00FFA445;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = F9A5FA0F3070F23B00FFA445 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				F9A5FA3B3070F2BC00FFA445 /* PoloGuard */,
+				F9A5FA473070F2C000FFA445 /* PoloGuardTests */,
+				F9A5FA513070F2C000FFA445 /* PoloGuardUITests */,
+				F9A5FA663070F2F100FFA445 /* PoloMember */,
+				F9A5FA723070F2F800FFA445 /* PoloMemberTests */,
+				F9A5FA7C3070F2F800FFA445 /* PoloMemberUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		F9A5FA3A3070F2BC00FFA445 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F9A5FA463070F2C000FFA445 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F9A5FA503070F2C000FFA445 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F9A5FA653070F2F100FFA445 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F9A5FA713070F2F800FFA445 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F9A5FA7B3070F2F800FFA445 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		F9A5FA383070F2BC00FFA445 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F9A5FA443070F2C000FFA445 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F9A5FA4E3070F2C000FFA445 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F9A5FA633070F2F100FFA445 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F9A5FA6F3070F2F800FFA445 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F9A5FA793070F2F800FFA445 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		F9A5FA4A3070F2C000FFA445 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = F9A5FA3B3070F2BC00FFA445 /* PoloGuard */;
+			targetProxy = F9A5FA493070F2C000FFA445 /* PBXContainerItemProxy */;
+		};
+		F9A5FA543070F2C000FFA445 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = F9A5FA3B3070F2BC00FFA445 /* PoloGuard */;
+			targetProxy = F9A5FA533070F2C000FFA445 /* PBXContainerItemProxy */;
+		};
+		F9A5FA753070F2F800FFA445 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = F9A5FA663070F2F100FFA445 /* PoloMember */;
+			targetProxy = F9A5FA743070F2F800FFA445 /* PBXContainerItemProxy */;
+		};
+		F9A5FA7F3070F2F800FFA445 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = F9A5FA663070F2F100FFA445 /* PoloMember */;
+			targetProxy = F9A5FA7E3070F2F800FFA445 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		F9A5FA2D3070F23D00FFA445 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 49J3D9U866;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		F9A5FA2E3070F23D00FFA445 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 49J3D9U866;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		F9A5FA5B3070F2C000FFA445 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 49J3D9U866;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.anton.chuiev.poloclub.pologuard;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		F9A5FA5C3070F2C000FFA445 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 49J3D9U866;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.anton.chuiev.poloclub.pologuard;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		F9A5FA5E3070F2C000FFA445 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 49J3D9U866;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.anton.chuiev.poloclub.PoloGuardTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PoloGuard.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/PoloGuard";
+			};
+			name = Debug;
+		};
+		F9A5FA5F3070F2C000FFA445 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 49J3D9U866;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.anton.chuiev.poloclub.PoloGuardTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PoloGuard.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/PoloGuard";
+			};
+			name = Release;
+		};
+		F9A5FA613070F2C000FFA445 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 49J3D9U866;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.anton.chuiev.poloclub.PoloGuardUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = PoloGuard;
+			};
+			name = Debug;
+		};
+		F9A5FA623070F2C000FFA445 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 49J3D9U866;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.anton.chuiev.poloclub.PoloGuardUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = PoloGuard;
+			};
+			name = Release;
+		};
+		F9A5FA863070F2F800FFA445 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 49J3D9U866;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.anton.chuiev.poloclub.polomember;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		F9A5FA873070F2F800FFA445 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 49J3D9U866;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.anton.chuiev.poloclub.polomember;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		F9A5FA893070F2F800FFA445 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 49J3D9U866;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.anton.chuiev.poloclub.PoloMemberTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PoloMember.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/PoloMember";
+			};
+			name = Debug;
+		};
+		F9A5FA8A3070F2F800FFA445 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 49J3D9U866;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.anton.chuiev.poloclub.PoloMemberTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PoloMember.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/PoloMember";
+			};
+			name = Release;
+		};
+		F9A5FA8C3070F2F800FFA445 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 49J3D9U866;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.anton.chuiev.poloclub.PoloMemberUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = PoloMember;
+			};
+			name = Debug;
+		};
+		F9A5FA8D3070F2F800FFA445 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 49J3D9U866;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.anton.chuiev.poloclub.PoloMemberUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = PoloMember;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		F9A5FA093070F23B00FFA445 /* Build configuration list for PBXProject "PoloClub" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F9A5FA2D3070F23D00FFA445 /* Debug */,
+				F9A5FA2E3070F23D00FFA445 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F9A5FA5A3070F2C000FFA445 /* Build configuration list for PBXNativeTarget "PoloGuard" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F9A5FA5B3070F2C000FFA445 /* Debug */,
+				F9A5FA5C3070F2C000FFA445 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F9A5FA5D3070F2C000FFA445 /* Build configuration list for PBXNativeTarget "PoloGuardTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F9A5FA5E3070F2C000FFA445 /* Debug */,
+				F9A5FA5F3070F2C000FFA445 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F9A5FA603070F2C000FFA445 /* Build configuration list for PBXNativeTarget "PoloGuardUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F9A5FA613070F2C000FFA445 /* Debug */,
+				F9A5FA623070F2C000FFA445 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F9A5FA853070F2F800FFA445 /* Build configuration list for PBXNativeTarget "PoloMember" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F9A5FA863070F2F800FFA445 /* Debug */,
+				F9A5FA873070F2F800FFA445 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F9A5FA883070F2F800FFA445 /* Build configuration list for PBXNativeTarget "PoloMemberTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F9A5FA893070F2F800FFA445 /* Debug */,
+				F9A5FA8A3070F2F800FFA445 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F9A5FA8B3070F2F800FFA445 /* Build configuration list for PBXNativeTarget "PoloMemberUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F9A5FA8C3070F2F800FFA445 /* Debug */,
+				F9A5FA8D3070F2F800FFA445 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		F9A5FA903070F46B00FFA445 /* PoloKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PoloKit;
+		};
+		F9A5FA923070F47200FFA445 /* PoloKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PoloKit;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = F9A5FA063070F23B00FFA445 /* Project object */;
+}
