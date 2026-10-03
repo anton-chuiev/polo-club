@@ -1,0 +1,4 @@
+[
+  { "gateId": "main-gate", "pin": "4321" },
+  { "gateId": "stables-gate", "pin": "8765" }
+]

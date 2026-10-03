@@ -10,7 +10,7 @@ let package = Package(
         // apps import the individual modules they need.
         .library(
             name: "PoloKit",
-            targets: ["PoloDomain", "PoloSecurity"]
+            targets: ["PoloDomain", "PoloSecurity", "PoloData", "PoloMockServer"]
         ),
     ],
     targets: [
@@ -19,9 +19,26 @@ let package = Package(
             name: "PoloSecurity",
             dependencies: ["PoloDomain"]
         ),
+        .target(
+            name: "PoloData",
+            dependencies: ["PoloDomain", "PoloSecurity"]
+        ),
+        .target(
+            name: "PoloMockServer",
+            dependencies: ["PoloDomain", "PoloSecurity", "PoloData"],
+            resources: [.process("Resources")]
+        ),
         .testTarget(
             name: "PoloSecurityTests",
             dependencies: ["PoloSecurity", "PoloDomain"]
+        ),
+        .testTarget(
+            name: "PoloDataTests",
+            dependencies: ["PoloData", "PoloMockServer", "PoloSecurity", "PoloDomain"]
+        ),
+        .testTarget(
+            name: "PoloMockServerTests",
+            dependencies: ["PoloMockServer", "PoloData", "PoloSecurity", "PoloDomain"]
         ),
     ]
 )

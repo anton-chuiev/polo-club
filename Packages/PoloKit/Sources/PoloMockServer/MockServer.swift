@@ -1,0 +1,94 @@
+import Foundation
+import PoloDomain
+import PoloSecurity
+
+/// The demo "backend": a stateful in-process server reached through `URLSession` + `MockURLProtocol`.
+/// State lives in memory and resets on every launch.
+public actor MockServer {
+    /// DEMO FIXTURE — every OTP sign-in accepts this code.
+    public static let demoOTP = "123456"
+
+    private let sleep: @Sendable (Duration) async throws -> Void
+    let issuer = PassIssuer(signingKey: DemoIssuerKey.privateKey)
+
+    public private(set) var latency: Duration
+    public private(set) var isOffline = false
+    private var injectedFailures: (remaining: Int, status: Int)?
+
+    var members: [UUID: Member]
+    let phones: [String: UUID]
+    let passes: [Pass]
+    let guardPins: [String: String]
+    var otpRequested: Set<String> = []
+    /// Append-only; each entry's cursor is the server version at which the pass was revoked.
+    var revocations: [(cursor: Int, passId: UUID)] = []
+    var revocationCursor = 0
+    var scanEvents: [UUID: ScanEvent] = [:]
+
+    /// - Parameters:
+    ///   - latency: simulated round-trip time; keep `.zero` in tests.
+    ///   - clock: what `latency` sleeps on — inject a test clock to control it.
+    public init<C: Clock>(
+        seed: MockSeed = .demo,
+        latency: Duration = .zero,
+        clock: C = ContinuousClock()
+    ) where C.Duration == Duration {
+        self.sleep = { try await clock.sleep(for: $0) }
+        self.latency = latency
+        members = Dictionary(uniqueKeysWithValues: seed.members.map { ($0.id, $0) })
+        phones = seed.phones
+        passes = seed.passes
+        guardPins = seed.guardPins
+    }
+
+    /// A `URLSession` whose requests this server answers. The server is captured weakly,
+    /// so a session outliving its server fails with `cannotConnectToHost` instead of leaking it.
+    public nonisolated func makeSession() -> URLSession {
+        MockURLProtocol.makeSession { [weak self] request in
+            guard let self else { throw URLError(.cannotConnectToHost) }
+            return try await self.handle(request)
+        }
+    }
+
+    // MARK: - Demo & test knobs
+
+    public func setLatency(_ latency: Duration) {
+        self.latency = latency
+    }
+
+    /// While offline every request fails with `URLError(.notConnectedToInternet)`.
+    public func setOffline(_ isOffline: Bool) {
+        self.isOffline = isOffline
+    }
+
+    /// The next `count` requests fail with `status`, regardless of route.
+    public func failNext(_ count: Int, status: Int) {
+        injectedFailures = count > 0 ? (count, status) : nil
+    }
+
+    public func revoke(passId: UUID) {
+        revocationCursor += 1
+        revocations.append((revocationCursor, passId))
+    }
+
+    /// Everything uploaded so far, oldest first — lets demos and tests see what reached the server.
+    public var storedScanEvents: [ScanEvent] {
+        scanEvents.values.sorted { $0.scannedAt < $1.scannedAt }
+    }
+
+    // MARK: - Handling
+
+    public func handle(_ request: MockRequest) async throws(URLError) -> MockResponse {
+        if latency > .zero {
+            try? await sleep(latency)
+        }
+        if isOffline {
+            throw URLError(.notConnectedToInternet)
+        }
+        if let failure = injectedFailures {
+            injectedFailures = failure.remaining > 1 ? (failure.remaining - 1, failure.status) : nil
+            return .error(status: failure.status, code: "injected_failure", message: "Failure injected by the demo.")
+        }
+        return route(request)
+    }
+}

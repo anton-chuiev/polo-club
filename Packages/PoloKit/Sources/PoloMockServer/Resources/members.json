@@ -1,0 +1,22 @@
+[
+  {
+    "phone": "+27820000001",
+    "member": {
+      "id": "6F1C2D3E-0001-4A5B-9C8D-000000000001",
+      "fullName": "Thandi Mokoena",
+      "tier": "full",
+      "photoUrl": null,
+      "vehicles": [{ "plate": "CA 123-456" }]
+    }
+  },
+  {
+    "phone": "+27820000002",
+    "member": {
+      "id": "6F1C2D3E-0001-4A5B-9C8D-000000000002",
+      "fullName": "James van der Merwe",
+      "tier": "social",
+      "photoUrl": null,
+      "vehicles": []
+    }
+  }
+]
