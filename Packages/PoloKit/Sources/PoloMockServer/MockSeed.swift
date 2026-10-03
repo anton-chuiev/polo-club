@@ -10,12 +10,21 @@ public struct MockSeed: Sendable {
     public var passes: [Pass]
     /// Gate id → PIN, for guard sign-in.
     public var guardPins: [String: String]
+    /// Passes already revoked when the server starts (e.g. a reported lost card), in revocation order.
+    public var revokedPassIds: [UUID]
 
-    public init(members: [Member], phones: [String: UUID], passes: [Pass], guardPins: [String: String]) {
+    public init(
+        members: [Member],
+        phones: [String: UUID],
+        passes: [Pass],
+        guardPins: [String: String],
+        revokedPassIds: [UUID] = []
+    ) {
         self.members = members
         self.phones = phones
         self.passes = passes
         self.guardPins = guardPins
+        self.revokedPassIds = revokedPassIds
     }
 
     public static let demo: MockSeed = {
@@ -35,7 +44,8 @@ public struct MockSeed: Sendable {
             members: members.map { try $0.member.toDomain() },
             phones: Dictionary(uniqueKeysWithValues: members.map { ($0.phone, $0.member.id) }),
             passes: passes.map(\.pass),
-            guardPins: Dictionary(uniqueKeysWithValues: guards.map { ($0.gateId, $0.pin) })
+            guardPins: Dictionary(uniqueKeysWithValues: guards.map { ($0.gateId, $0.pin) }),
+            revokedPassIds: passes.filter { $0.revoked == true }.map(\.id)
         )
     }
 
@@ -57,6 +67,7 @@ private struct PassFixture: Decodable {
     let memberId: UUID
     let validFrom: Date
     let validUntil: Date
+    let revoked: Bool?
 
     var pass: Pass {
         Pass(id: id, memberId: memberId, kind: .member, validFrom: validFrom, validUntil: validUntil)

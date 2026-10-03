@@ -23,8 +23,8 @@ public struct MemberSession: Hashable, Sendable {
     }
 }
 
-/// Result of a guard signing in at a gate.
-public struct GuardSession: Hashable, Sendable {
+/// Result of a guard signing in at a gate. Codable so the app can keep it in the Keychain.
+public struct GuardSession: Hashable, Codable, Sendable {
     public let tokens: AuthTokens
     public let gateId: String
 

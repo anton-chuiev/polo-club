@@ -1,0 +1,72 @@
+import PoloDesign
+import PoloDomain
+import SwiftUI
+
+/// Full-screen verdict, readable at arm's length: the whole top half is the status color.
+struct ScanResultView: View {
+    let content: ScanResultContent
+    let onNext: () -> Void
+
+    var body: some View {
+        VStack(spacing: 0) {
+            verdict
+            details
+        }
+        .background(PoloColor.surface)
+    }
+
+    private var verdict: some View {
+        VStack(spacing: PoloSpacing.m) {
+            Image(systemName: isAllowed ? "checkmark.circle.fill" : "xmark.octagon.fill")
+                .font(.system(size: 96, weight: .bold))
+                .accessibilityHidden(true)
+            Text(content.title.uppercased())
+                .font(PoloFont.display)
+        }
+        .foregroundStyle(isAllowed ? PoloColor.onStatus : .white)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(isAllowed ? PoloColor.allow : PoloColor.deny)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var details: some View {
+        VStack(alignment: .leading, spacing: PoloSpacing.m) {
+            StatusChip(content.status)
+            Text(content.headline)
+                .font(PoloFont.title)
+            if let detail = content.detail {
+                Text(detail)
+                    .font(PoloFont.body)
+                    .foregroundStyle(.secondary)
+            }
+            if content.showsLogWarning {
+                Label("Not saved to the scan log", systemImage: "exclamationmark.triangle.fill")
+                    .font(PoloFont.caption)
+                    .foregroundStyle(PoloColor.pending)
+            }
+            Spacer(minLength: PoloSpacing.l)
+            Button("Next scan", action: onNext)
+                .buttonStyle(PoloButtonStyle(.primary, size: .large))
+        }
+        .padding(PoloSpacing.xl)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var isAllowed: Bool {
+        content.status == .allowed
+    }
+}
+
+#Preview("Allowed") {
+    let pass = Pass(id: UUID(), memberId: UUID(), kind: .member, validFrom: .now, validUntil: .now.addingTimeInterval(86_400 * 90))
+    if let content = ScanResultContent(.decided(.allow(pass), isLogged: true)) {
+        ScanResultView(content: content) {}
+    }
+}
+
+#Preview("Denied") {
+    if let content = ScanResultContent(.decided(.deny(.staleCode), isLogged: false)) {
+        ScanResultView(content: content) {}
+            .preferredColorScheme(.dark)
+    }
+}

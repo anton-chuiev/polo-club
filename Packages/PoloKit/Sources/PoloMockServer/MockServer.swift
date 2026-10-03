@@ -43,6 +43,10 @@ public actor MockServer {
         phones = seed.phones
         passes = seed.passes
         guardPins = seed.guardPins
+        for passId in seed.revokedPassIds {
+            revocationCursor += 1
+            revocations.append((revocationCursor, passId))
+        }
     }
 
     /// A `URLSession` whose requests this server answers. The server is captured weakly,

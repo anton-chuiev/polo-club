@@ -1,18 +1,40 @@
-# Current Feature
+# Current Feature: Guard Scanner
 
 ## Status
 
 <!-- Not Started|In Progress|Completed -->
 
-Not Started
+In Progress
 
 ## Goals
 
 <!-- Goals & requirements -->
 
+- **Composition root** in PoloGuard: `AppContainer` (`MockServer` → `HTTPAPIClient` + `AuthSession`, `PoloStore`, `SyncEngine`, `PassVerifier(ClubKeys.demoIssuerPublicKey)`), `AppCoordinator` routing sign-in ↔ gate; an `.unauthorized` sync outcome routes back to sign-in
+- **Guard sign-in**: gate id + PIN → `PoloAPI.guardSession`; typed error states (wrong PIN, offline, server); session persisted in the Keychain and survives relaunch, so a guard who signed in once can keep scanning offline
+- **Gate screen**: scanner on a real device — VisionKit `DataScannerViewController` (QR only) when `isSupported && isAvailable`, AVFoundation `AVCaptureMetadataOutput` fallback; camera permission denied → explanation + Settings link
+- **Simulator "Simulate scan"** (DEBUG): pick a scenario — valid, screenshot (stale window), forged issuer, other device, revoked, expired — and feed a freshly generated payload through the same pipeline as a camera scan
+- **Scan pipeline** (`GateViewModel`): payload → `PassVerifier.verify(_:at:revokedPassIds:)` with the locally cached revocation list → `ScanEvent` (new UUID, gate id, decision) → `ScanLogRepository.record` → `SyncEngine.syncNow()` fire-and-forget. Fully offline; the network never blocks a decision
+- **Result screen**: full-screen ALLOW/DENY with `StatusChip`, pass kind + short pass id on ALLOW, human-readable `DenyReason` on DENY; large "Next scan" button; scanning pauses while a result is shown (no double scans)
+- **Haptics**: success / error notification feedback for ALLOW / DENY (`.sensoryFeedback`)
+- **Tests** (Swift Testing, `PoloGuardTests`): sign-in view model (success, wrong PIN, offline, in-flight guard), gate view model (allow/deny per reason, scan recorded with correct decision/gate id, sync triggered, scans ignored while a result is shown, revocation list honoured), simulate-scan payload generator produces the intended `DenyReason`
+- Builds and tests green for PoloKit and both app schemes
+
 ## Notes
 
 <!-- Any extra notes -->
+
+- Builds on: `PassVerifier`, `PassPresenter` (domain-security), `PoloAPI.guardSession`, `AuthSession`, `MockServer` (networking), `PoloStore` / `SyncEngine` (offline-sync), `StatusChip`, `PoloButtonStyle(.large)`, `GlassCard` (design-system)
+- Demo guard credentials come from `guards.json` (gate id + PIN); show them as a hint on the sign-in screen in DEBUG
+- Simulate scan needs a member-side credential on the guard device: a DEBUG-only demo device key + a credential signed with `DemoIssuerKey` for a seeded pass (from `PoloMockServer`, never shipped in release logic). "Forged" = signed with a throwaway key; "other device" = device signature from a different key
+- Domain → design mappings (`AccessDecision` / `DenyReason` → `StatusChip.Status` + copy) live in the guard app's Presentation layer
+- Never log payloads, tokens or member names
+- Out of scope (feature 6): scan log screen, sync banner, Offline toggle, manual plate/ID lookup
+- Decisions:
+  - Guard session (`AuthTokens` + gate id) persisted in the Keychain (`kSecClassGenericPassword`, `AfterFirstUnlockThisDeviceOnly`); cleared on sign-out / `.unauthorized`
+  - Anti-passback deferred to feature 6 (it is a rule over the scan log)
+  - ALLOW shows pass kind + short pass id (first 8 hex chars) — no member roster on the guard device
+- Full spec goes to `context/features/guard-scanner-spec.md`
 
 ## History
 

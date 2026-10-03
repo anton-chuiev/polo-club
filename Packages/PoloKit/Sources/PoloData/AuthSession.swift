@@ -6,14 +6,23 @@ import Foundation
 /// the first caller starts it and everyone else awaits the same task and gets the same outcome.
 public actor AuthSession {
     public typealias Refresh = @Sendable (_ refreshToken: String) async throws(APIError) -> AuthTokens
+    public typealias ChangeHandler = @Sendable (_ tokens: AuthTokens?) -> Void
 
-    public private(set) var tokens: AuthTokens?
+    public private(set) var tokens: AuthTokens? {
+        didSet {
+            if tokens != oldValue { onChange?(tokens) }
+        }
+    }
+    /// Called on every change of `tokens` — sign-in, sign-out, a rotated pair or a rejected refresh —
+    /// so the app can persist the session. Runs on this actor; keep it quick.
+    private let onChange: ChangeHandler?
     private var refreshTask: Task<AuthTokens, any Error>?
     /// Bumped by `start`/`end`, so a refresh that lands after the session changed is discarded.
     private var generation = 0
 
-    public init(tokens: AuthTokens? = nil) {
+    public init(tokens: AuthTokens? = nil, onChange: ChangeHandler? = nil) {
         self.tokens = tokens
+        self.onChange = onChange
     }
 
     public var accessToken: String? {
