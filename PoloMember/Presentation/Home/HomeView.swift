@@ -22,17 +22,6 @@ struct HomeView: View {
                     .font(PoloFont.body)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
-                if let onPublishNewPolicy {
-                    Menu {
-                        Button("Publish new privacy notice", systemImage: "doc.badge.plus") {
-                            Task { await onPublishNewPolicy() }
-                        }
-                    } label: {
-                        Label("Demo", systemImage: "wand.and.stars")
-                    }
-                    .buttonStyle(.poloSecondary)
-                    .padding(.top, PoloSpacing.l)
-                }
             }
             .padding(PoloSpacing.xl)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -40,6 +29,16 @@ struct HomeView: View {
             .navigationTitle("PoloClub")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                if let onPublishNewPolicy {
+                    // Text, not an icon: a bare symbol here was easy to miss.
+                    ToolbarItem(placement: .topBarLeading) {
+                        Menu("Demo") {
+                            Button("Publish new privacy notice", systemImage: "doc.badge.plus") {
+                                Task { await onPublishNewPolicy() }
+                            }
+                        }
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Sign out") { isConfirmingSignOut = true }
                 }
