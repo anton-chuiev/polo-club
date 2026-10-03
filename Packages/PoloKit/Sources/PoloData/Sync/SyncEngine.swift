@@ -18,6 +18,7 @@ public actor SyncEngine {
     private var currentRun: Task<SyncReport, Never>?
     private var loop: Task<Void, Never>?
     private var consecutiveFailures = 0
+    private var subscribers: [UUID: AsyncStream<SyncReport>.Continuation] = [:]
 
     /// - Parameters:
     ///   - clock: what the periodic loop sleeps on — inject a test clock to control it.
@@ -61,7 +62,27 @@ public actor SyncEngine {
         if currentRun == run {
             currentRun = nil
         }
+        // Published once per run: callers that joined it above return without publishing again.
+        for subscriber in subscribers.values {
+            subscriber.yield(report)
+        }
         return report
+    }
+
+    /// Every finished run's report, whoever started it (the periodic loop, a scan, a manual sync).
+    /// Each call returns its own stream; it ends when the caller stops iterating it.
+    public func reports() -> AsyncStream<SyncReport> {
+        let (stream, continuation) = AsyncStream.makeStream(of: SyncReport.self, bufferingPolicy: .bufferingNewest(1))
+        let id = UUID()
+        subscribers[id] = continuation
+        continuation.onTermination = { [weak self] _ in
+            Task { await self?.removeSubscriber(id) }
+        }
+        return stream
+    }
+
+    private func removeSubscriber(_ id: UUID) {
+        subscribers[id] = nil
     }
 
     /// Syncs now and then every `interval`; after failed runs it waits per `retryPolicy` instead.

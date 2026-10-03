@@ -16,26 +16,33 @@ struct ScanResultContent: Equatable {
         switch state {
         case .scanning, .verifying:
             return nil
-        case .decided(.allow(let pass), let isLogged):
-            status = .allowed
-            title = "Allowed"
-            headline = "\(pass.kind.label) · \(pass.shortId)"
-            detail = "Valid until \(pass.validUntil.formatted(date: .abbreviated, time: .omitted))"
+        case .decided(let verdict, let isLogged):
             showsLogWarning = !isLogged
-        case .decided(.deny(let reason), let isLogged):
-            status = .denied
-            title = "Denied"
-            headline = reason.title
-            detail = reason.message
-            showsLogWarning = !isLogged
-        case .revocationListUnavailable:
+            switch verdict.decision {
+            case .allow(let pass):
+                status = .allowed
+                title = "Allowed"
+                headline = "\(pass.kind.label) · \(pass.shortId)"
+                detail = "Valid until \(pass.validUntil.formatted(date: .abbreviated, time: .omitted))"
+            case .deny(let reason, _):
+                status = .denied
+                title = "Denied"
+                headline = reason.title
+                detail = verdict.earlierEntry.map { "\(reason.message) \(Self.enteredLine($0))" } ?? reason.message
+            }
+        case .cannotVerify:
             status = .denied
             title = "Can't verify"
-            headline = "Revocation list unavailable"
-            detail = "The device couldn't read its local revocation list. Don't admit — scan again."
+            headline = "Pass data unavailable"
+            detail = "The device couldn't read its revocation list or scan log. Don't admit — scan again."
             // No decision, so nothing was meant to be logged.
             showsLogWarning = false
         }
+    }
+
+    /// When and where the pass was already let in — what the guard needs to question the holder.
+    static func enteredLine(_ entry: ScanEvent) -> String {
+        "Entered at \(entry.scannedAt.formatted(date: .omitted, time: .shortened)) · \(entry.gateId)."
     }
 }
 
@@ -55,7 +62,8 @@ private extension PassKind {
     }
 }
 
-private extension DenyReason {
+extension DenyReason {
+    /// Short name of the reason — also the scan log's row title.
     var title: String {
         switch self {
         case .malformed: "Not a club pass"
@@ -66,10 +74,11 @@ private extension DenyReason {
         case .notYetValid: "Not yet valid"
         case .expired: "Pass expired"
         case .revoked: "Pass revoked"
+        case .alreadyEntered: "Already entered"
         }
     }
 
-    var message: String {
+    fileprivate var message: String {
         switch self {
         case .malformed: "This code isn't a PoloClub pass, or it's damaged."
         case .unsupportedVersion: "The pass comes from a newer app version. Ask the holder to update the app."
@@ -79,6 +88,7 @@ private extension DenyReason {
         case .notYetValid: "The pass isn't valid yet."
         case .expired: "The pass is no longer valid."
         case .revoked: "The club has cancelled this pass."
+        case .alreadyEntered: "This pass was let in moments ago — it may have been handed back over the fence."
         }
     }
 }

@@ -28,6 +28,16 @@ actor LocalStore {
         try modelContext.fetchCount(FetchDescriptor<ScanEventRecord>(predicate: #Predicate { $0.syncedAt == nil }))
     }
 
+    /// Scans of one pass are few, so the allowed ones are picked in memory: a predicate can't look inside
+    /// the Codable `decision`.
+    func lastAllowedScan(passId: UUID, after date: Date) throws -> ScanEvent? {
+        let descriptor = FetchDescriptor<ScanEventRecord>(
+            predicate: #Predicate { $0.passId == passId && $0.scannedAt > date },
+            sortBy: [SortDescriptor(\.scannedAt, order: .reverse)]
+        )
+        return try modelContext.fetch(descriptor).first { $0.decision == .allowed }?.event
+    }
+
     /// Oldest first, so the server receives scans in the order they happened.
     func pendingScans(limit: Int) throws -> [ScanEvent] {
         var descriptor = FetchDescriptor<ScanEventRecord>(

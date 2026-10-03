@@ -34,7 +34,7 @@ struct DemoScanGeneratorTests {
     func failureScenarios(scenario: DemoScanGenerator.Scenario, reason: DenyReason) throws {
         let payload = try generator.payload(for: scenario, at: Demo.now)
 
-        #expect(verifier.verify(payload, at: Demo.now, revokedPassIds: revoked) == .deny(reason))
+        #expect(ScanDecision(verifier.verify(payload, at: Demo.now, revokedPassIds: revoked)) == .denied(reason))
     }
 
     @Test("Before the revocation list is synced, the revoked scenario still passes the offline checks")

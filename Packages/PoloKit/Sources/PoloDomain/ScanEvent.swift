@@ -4,7 +4,7 @@ import Foundation
 /// `id` doubles as the idempotency key, so re-uploading the same event is harmless.
 public struct ScanEvent: Identifiable, Hashable, Codable, Sendable {
     public let id: UUID
-    /// `nil` when the code was too damaged to read a pass id from.
+    /// `nil` when no genuine pass could be read from the code (damaged or forged).
     public let passId: UUID?
     public let gateId: String
     public let scannedAt: Date
@@ -29,7 +29,7 @@ extension ScanDecision {
     public init(_ decision: AccessDecision) {
         switch decision {
         case .allow: self = .allowed
-        case .deny(let reason): self = .denied(reason)
+        case .deny(let reason, _): self = .denied(reason)
         }
     }
 }

@@ -22,7 +22,18 @@ final class AppCoordinator {
     }
 
     #if DEBUG
-    var demoScans: DemoScanGenerator { container.demoScans }
+    /// Toggling the server also syncs, so the banner reflects the new state without waiting for the loop.
+    var demoControls: DemoControls {
+        let container = container
+        return DemoControls(
+            generator: container.demoScans,
+            isServerOffline: { await container.isServerOffline },
+            setServerOffline: { isOffline in
+                await container.setServerOffline(isOffline)
+                _ = await container.sync.syncNow()
+            }
+        )
+    }
     #endif
 
     func makeSignInViewModel() -> SignInViewModel {
@@ -41,14 +52,27 @@ final class AppCoordinator {
         let sync = container.sync
         return GateViewModel(
             gateId: gateId,
-            verifier: container.verifier,
-            revocations: container.store.revocations,
+            gate: container.gate,
             scanLog: container.store.scanLog,
-            sync: { await sync.syncNow() },
+            sync: { _ = await sync.syncNow() }
+        )
+    }
+
+    /// Sees every sync run's report, so a session the server rejects — on a timer run or after a scan —
+    /// signs the guard out.
+    func makeSyncStatusViewModel() -> SyncStatusViewModel {
+        let sync = container.sync
+        return SyncStatusViewModel(
+            reports: { await sync.reports() },
+            scanLog: container.store.scanLog,
             onUnauthorized: { [weak self] in
                 await self?.signOut()
             }
         )
+    }
+
+    func makeScanLogViewModel() -> ScanLogViewModel {
+        ScanLogViewModel(scanLog: container.store.scanLog)
     }
 
     /// The periodic sync runs only while a guard is signed in at a gate.

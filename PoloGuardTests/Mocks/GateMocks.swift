@@ -12,12 +12,20 @@ enum Demo {
 
 struct TestError: Error {}
 
+/// An in-memory scan log. Every recorded scan counts as pending.
 actor ScanLogSpy: ScanLogRepository {
     private(set) var recorded: [ScanEvent] = []
     private let fails: Bool
+    private let failsReads: Bool
 
-    init(fails: Bool = false) {
+    /// - Parameters:
+    ///   - recorded: scans already in the log, oldest first.
+    ///   - fails: `record` throws.
+    ///   - failsReads: every read throws.
+    init(recorded: [ScanEvent] = [], fails: Bool = false, failsReads: Bool = false) {
+        self.recorded = recorded
         self.fails = fails
+        self.failsReads = failsReads
     }
 
     func record(_ event: ScanEvent) async throws {
@@ -26,11 +34,18 @@ actor ScanLogSpy: ScanLogRepository {
     }
 
     func recent(limit: Int) async throws -> [ScanLogEntry] {
-        recorded.reversed().prefix(limit).map { ScanLogEntry(event: $0, syncState: .pending) }
+        if failsReads { throw TestError() }
+        return recorded.reversed().prefix(limit).map { ScanLogEntry(event: $0, syncState: .pending) }
     }
 
     func pendingCount() async throws -> Int {
-        recorded.count
+        if failsReads { throw TestError() }
+        return recorded.count
+    }
+
+    func lastAllowedScan(passId: UUID, after date: Date) async throws -> ScanEvent? {
+        if failsReads { throw TestError() }
+        return recorded.last { $0.passId == passId && $0.decision == .allowed && $0.scannedAt > date }
     }
 }
 

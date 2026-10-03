@@ -31,6 +31,10 @@ let package = Package(
         // No dependencies yet: components take plain values, so nothing needs PoloDomain.
         .target(name: "PoloDesign"),
         .testTarget(
+            name: "PoloDomainTests",
+            dependencies: ["PoloDomain"]
+        ),
+        .testTarget(
             name: "PoloSecurityTests",
             dependencies: ["PoloSecurity", "PoloDomain"]
         ),

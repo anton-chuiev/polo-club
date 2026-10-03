@@ -47,25 +47,28 @@ struct PassVerifierTests {
 
     @Test("A code two windows old is a stale screenshot", arguments: [-60.0, 60.0])
     func rejectsStaleCode(offset: TimeInterval) throws {
-        let payload = try fixture.qrPayload(for: .fixture(), at: fixedNow)
+        let pass = Pass.fixture()
+        let payload = try fixture.qrPayload(for: pass, at: fixedNow)
 
         let decision = fixture.verifier.verify(payload, at: fixedNow.addingTimeInterval(offset), revokedPassIds: [])
 
-        #expect(decision == .deny(.staleCode))
+        #expect(decision == .deny(.staleCode, pass: pass))
     }
 
     @Test("A pass is rejected before its validity starts")
     func rejectsNotYetValid() throws {
-        let payload = try fixture.qrPayload(for: .fixture(validFrom: fixedNow.addingTimeInterval(60)))
+        let pass = Pass.fixture(validFrom: fixedNow.addingTimeInterval(60))
+        let payload = try fixture.qrPayload(for: pass)
 
-        #expect(fixture.verifier.verify(payload, at: fixedNow, revokedPassIds: []) == .deny(.notYetValid))
+        #expect(fixture.verifier.verify(payload, at: fixedNow, revokedPassIds: []) == .deny(.notYetValid, pass: pass))
     }
 
     @Test("A pass is rejected at and after its expiry")
     func rejectsExpired() throws {
-        let payload = try fixture.qrPayload(for: .fixture(validUntil: fixedNow))
+        let pass = Pass.fixture(validUntil: fixedNow)
+        let payload = try fixture.qrPayload(for: pass)
 
-        #expect(fixture.verifier.verify(payload, at: fixedNow, revokedPassIds: []) == .deny(.expired))
+        #expect(fixture.verifier.verify(payload, at: fixedNow, revokedPassIds: []) == .deny(.expired, pass: pass))
     }
 
     @Test("A revoked pass is rejected even with a valid signature")
@@ -73,7 +76,7 @@ struct PassVerifierTests {
         let pass = Pass.fixture()
         let payload = try fixture.qrPayload(for: pass)
 
-        #expect(fixture.verifier.verify(payload, at: fixedNow, revokedPassIds: [pass.id]) == .deny(.revoked))
+        #expect(fixture.verifier.verify(payload, at: fixedNow, revokedPassIds: [pass.id]) == .deny(.revoked, pass: pass))
     }
 
     // MARK: - Forgery
@@ -91,7 +94,7 @@ struct PassVerifierTests {
 
         let decision = fixture.verifier.verify(tampered.encoded, at: fixedNow, revokedPassIds: [])
 
-        #expect(decision == .deny(.invalidIssuerSignature))
+        #expect(decision == .deny(.invalidIssuerSignature, pass: nil))
     }
 
     @Test("A credential signed by someone other than the club is rejected")
@@ -99,21 +102,23 @@ struct PassVerifierTests {
         let payload = try fixture.qrPayload(for: .fixture())
         let otherClub = PassVerifier(issuerPublicKey: Curve25519.Signing.PrivateKey().publicKey)
 
-        #expect(otherClub.verify(payload, at: fixedNow, revokedPassIds: []) == .deny(.invalidIssuerSignature))
+        #expect(otherClub.verify(payload, at: fixedNow, revokedPassIds: []) == .deny(.invalidIssuerSignature, pass: nil))
     }
 
     @Test("A genuine credential presented from another device is rejected")
     func rejectsCopiedCredential() throws {
-        let credential = try fixture.credential(for: .fixture())
+        let pass = Pass.fixture()
+        let credential = try fixture.credential(for: pass)
         let thiefDevice = PassPresenter(deviceKey: Curve25519.Signing.PrivateKey())
         let payload = try thiefDevice.qrPayload(for: credential, at: fixedNow)
 
-        #expect(fixture.verifier.verify(payload, at: fixedNow, revokedPassIds: []) == .deny(.invalidDeviceSignature))
+        #expect(fixture.verifier.verify(payload, at: fixedNow, revokedPassIds: []) == .deny(.invalidDeviceSignature, pass: pass))
     }
 
     @Test("Moving a signed code to another window breaks the device signature")
     func rejectsReplayedWindow() throws {
-        let token = try PresentationToken(decoding: fixture.qrPayload(for: .fixture()))
+        let pass = Pass.fixture()
+        let token = try PresentationToken(decoding: fixture.qrPayload(for: pass))
         let shifted = PresentationToken(
             credential: token.credential,
             window: token.window + 1,
@@ -122,7 +127,7 @@ struct PassVerifierTests {
 
         let decision = fixture.verifier.verify(shifted.encoded, at: fixedNow, revokedPassIds: [])
 
-        #expect(decision == .deny(.invalidDeviceSignature))
+        #expect(decision == .deny(.invalidDeviceSignature, pass: pass))
     }
 
     // MARK: - Format
@@ -137,7 +142,7 @@ struct PassVerifierTests {
         "PC1.YQ.YQ.1.YQ.extra",
     ])
     func rejectsMalformed(input: String) {
-        #expect(fixture.verifier.verify(input, at: fixedNow, revokedPassIds: []) == .deny(.malformed))
+        #expect(fixture.verifier.verify(input, at: fixedNow, revokedPassIds: []) == .deny(.malformed, pass: nil))
     }
 
     // MARK: - Club-signed but invalid claims (issuer bug)
@@ -169,28 +174,28 @@ struct PassVerifierTests {
     func rejectsUndecodableClaims(raw: String) throws {
         let payload = try fixture.qrPayload(rawClaims: raw)
 
-        #expect(fixture.verifier.verify(payload, at: fixedNow, revokedPassIds: []) == .deny(.malformed))
+        #expect(fixture.verifier.verify(payload, at: fixedNow, revokedPassIds: []) == .deny(.malformed, pass: nil))
     }
 
     @Test("A guest credential without a sponsor is malformed")
     func rejectsGuestWithoutSponsor() throws {
         let payload = try fixture.qrPayload(rawClaims: claimsJSON(kind: "guest"))
 
-        #expect(fixture.verifier.verify(payload, at: fixedNow, revokedPassIds: []) == .deny(.malformed))
+        #expect(fixture.verifier.verify(payload, at: fixedNow, revokedPassIds: []) == .deny(.malformed, pass: nil))
     }
 
     @Test("A device key of the wrong length is malformed")
     func rejectsInvalidDeviceKey() throws {
         let payload = try fixture.qrPayload(rawClaims: claimsJSON(deviceKey: Data("abc".utf8)))
 
-        #expect(fixture.verifier.verify(payload, at: fixedNow, revokedPassIds: []) == .deny(.malformed))
+        #expect(fixture.verifier.verify(payload, at: fixedNow, revokedPassIds: []) == .deny(.malformed, pass: nil))
     }
 
     @Test("A credential with a newer claims version is reported as unsupported")
     func rejectsUnsupportedClaimsVersion() throws {
         let payload = try fixture.qrPayload(rawClaims: claimsJSON(version: 2))
 
-        #expect(fixture.verifier.verify(payload, at: fixedNow, revokedPassIds: []) == .deny(.unsupportedVersion))
+        #expect(fixture.verifier.verify(payload, at: fixedNow, revokedPassIds: []) == .deny(.unsupportedVersion, pass: nil))
     }
 
     @Test("A code from a newer format version is reported as unsupported")
@@ -198,6 +203,6 @@ struct PassVerifierTests {
         let payload = try fixture.qrPayload(for: .fixture())
         let futureVersion = "PC2" + payload.dropFirst(3)
 
-        #expect(fixture.verifier.verify(futureVersion, at: fixedNow, revokedPassIds: []) == .deny(.unsupportedVersion))
+        #expect(fixture.verifier.verify(futureVersion, at: fixedNow, revokedPassIds: []) == .deny(.unsupportedVersion, pass: nil))
     }
 }

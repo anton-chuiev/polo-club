@@ -19,8 +19,10 @@ struct ContentView: View {
             case .gate(let gateId):
                 GateView(
                     viewModel: coordinator.makeGateViewModel(gateId: gateId),
+                    syncStatus: coordinator.makeSyncStatusViewModel(),
+                    makeScanLogViewModel: coordinator.makeScanLogViewModel,
                     onSignOut: { await coordinator.signOut() },
-                    demoScans: demoScans
+                    demo: demoControls
                 )
             }
         }
@@ -29,9 +31,9 @@ struct ContentView: View {
         }
     }
 
-    private var demoScans: DemoScans? {
+    private var demoControls: DemoControls? {
         #if DEBUG
-        DemoScans(generator: coordinator.demoScans)
+        coordinator.demoControls
         #else
         nil
         #endif

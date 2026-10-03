@@ -7,6 +7,8 @@ public protocol ScanLogRepository: Sendable {
     /// Newest first.
     func recent(limit: Int) async throws -> [ScanLogEntry]
     func pendingCount() async throws -> Int
+    /// The newest allowed scan of `passId` after `date`, if any — what anti-passback checks against.
+    func lastAllowedScan(passId: UUID, after date: Date) async throws -> ScanEvent?
 }
 
 /// The locally cached revocation list the gate checks passes against, fully offline.
