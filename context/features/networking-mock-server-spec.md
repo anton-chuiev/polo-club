@@ -114,7 +114,7 @@ The server's 401 is the **only** source of truth for token validity. The client 
 
 **PoloMockServerTests** — `MockServer.handle` directly:
 - OTP: wrong code rejected, `123456` returns a token; guard PIN likewise;
-- auth: member token can't call guard endpoints and vice versa (401);
+- auth: no token → 401; a valid token of the other role → 403 (so the client doesn't refresh for it);
 - `/passes/credential` returns a credential that `PassVerifier` with `ClubKeys.demoIssuerPublicKey` accepts;
 - `/scan-events`: re-sending the same idempotency key lands in `duplicates`, stored once;
 - `/revocations?since=`: returns only revocations after the cursor; cursor advances after `revoke`;

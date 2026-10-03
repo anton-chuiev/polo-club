@@ -8,13 +8,15 @@ struct TokenRefreshTests {
     private static let member = MockResponse(status: 200, json: WireJSON.member)
     private static let rejected = MockResponse.error(status: 401, code: "unauthorized", message: "")
 
-    /// Answers `/members/me` for the fresh token only, and `/auth/refresh` with `refresh`.
+    /// Answers `/members/me` for the fresh token only (anything else gets `fallback`),
+    /// and `/auth/refresh` with `refresh`.
     private static func server(
+        fallback: MockResponse = rejected,
         refresh: @escaping @Sendable () throws -> MockResponse = { MockResponse(status: 200, json: AuthTokens.fresh.json) }
     ) -> @Sendable (MockRequest) async throws -> MockResponse {
         { request in
             if request.path == "/auth/refresh" { return try refresh() }
-            return request.header("Authorization") == "Bearer access-2" ? member : rejected
+            return request.header("Authorization") == "Bearer access-2" ? member : fallback
         }
     }
 
@@ -92,5 +94,16 @@ struct TokenRefreshTests {
         }
         #expect(await stub.requests(to: "/auth/refresh").count == 1)
         #expect(await stub.requests(to: "/members/me").count == 2)
+    }
+
+    @Test("A forbidden response doesn't trigger a refresh")
+    func forbiddenDoesNotRefresh() async {
+        let stub = StubbedClient(respond: Self.server(fallback: .error(status: 403, code: "forbidden", message: "")))
+
+        await #expect(throws: APIError.server(status: 403, code: "forbidden")) {
+            try await stub.client.send(PoloAPI.me)
+        }
+        #expect(await stub.requests(to: "/auth/refresh").isEmpty)
+        #expect(await stub.auth.tokens == .stale)
     }
 }

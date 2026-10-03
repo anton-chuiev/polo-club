@@ -59,19 +59,28 @@ struct MockServerAuthTests {
     }
 
     @Test(
-        "Endpoints reject a missing token or the other role's token",
+        "Endpoints reject a request without a token",
+        arguments: [("GET", "/members/me"), ("GET", "/revocations"), ("POST", "/scan-events")]
+    )
+    func rejectsMissingToken(method: String, path: String) async throws {
+        let response = try await server.send(method, path, json: #"{"events":[]}"#)
+
+        #expect(response.status == 401)
+    }
+
+    @Test(
+        "A valid token of the other role is forbidden, not unauthorized",
         arguments: [
-            ("GET", "/members/me", nil as String?),
             ("GET", "/members/me", Demo.guardToken),
-            ("GET", "/revocations", nil),
             ("GET", "/revocations", Demo.memberToken),
             ("POST", "/scan-events", Demo.memberToken),
         ]
     )
-    func enforcesRoles(method: String, path: String, token: String?) async throws {
+    func forbidsOtherRole(method: String, path: String, token: String) async throws {
         let response = try await server.send(method, path, token: token, json: #"{"events":[]}"#)
 
-        #expect(response.status == 401)
+        #expect(response.status == 403)
+        #expect(response.errorCode == "forbidden")
     }
 
     @Test("A guard token for an unknown gate is rejected")

@@ -153,14 +153,21 @@ extension MockServer {
 
     // MARK: - Helpers
 
+    /// 401 means "who are you?" (the client refreshes its token); 403 means "not for your role" (it must not).
     private func withMember(_ request: MockRequest, _ handler: (UUID) -> MockResponse) -> MockResponse {
-        guard case .member(let id) = authenticate(request) else { return .unauthorized }
-        return handler(id)
+        switch authenticate(request) {
+        case .member(let id): handler(id)
+        case .guard: .forbidden
+        case nil: .unauthorized
+        }
     }
 
     private func withGuard(_ request: MockRequest, _ handler: () -> MockResponse) -> MockResponse {
-        guard case .guard = authenticate(request) else { return .unauthorized }
-        return handler()
+        switch authenticate(request) {
+        case .guard: handler()
+        case .member: .forbidden
+        case nil: .unauthorized
+        }
     }
 
     /// The principal behind a current-epoch access token, if it still exists.
@@ -189,4 +196,5 @@ extension MockServer {
 private extension MockResponse {
     static let badRequest = MockResponse.error(status: 400, code: "bad_request", message: "The request body is invalid.")
     static let unauthorized = MockResponse.error(status: 401, code: "unauthorized", message: "Sign in to continue.")
+    static let forbidden = MockResponse.error(status: 403, code: "forbidden", message: "Not available for this account.")
 }
