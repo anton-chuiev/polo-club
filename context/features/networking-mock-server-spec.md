@@ -30,8 +30,8 @@ Only what the endpoints below need:
 
 - `Endpoint<Response: Decodable>` — method, path, query, body (`Encodable`), `requiresAuth`. Endpoints are static factories, e.g. `Endpoint.revocations(since:)`.
 - `protocol APIClient: Sendable` — `func send<R>(_ endpoint: Endpoint<R>) async throws(APIError) -> R`. This is the seam repositories (feature 3) and their tests mock.
-- `HTTPAPIClient` — `URLSession` + base URL + a token provider closure (`@Sendable () async -> String?`). Builds `URLRequest`, adds `Authorization: Bearer`, decodes JSON (ISO-8601 dates, camelCase keys).
-- `APIError` (typed, `LocalizedError`): `offline`, `unauthorized`, `notFound`, `conflict`, `server(status: Int, code: String?)`, `decoding`, `transport(URLError.Code)`. `URLError.notConnectedToInternet` / `.networkConnectionLost` map to `offline` — the signal sync code will key on.
+- `HTTPAPIClient` — `URLSession` + base URL + `AuthSession` (see Token refresh). Builds `URLRequest`, adds `Authorization: Bearer`, decodes JSON (ISO-8601 dates, camelCase keys).
+- `APIError` (typed, `LocalizedError`): `offline`, `unauthorized`, `notFound`, `conflict`, `server(status: Int, code: String?)`, `decoding`, `cancelled`, `transport(URLError.Code)`. `URLError.notConnectedToInternet` / `.networkConnectionLost` map to `offline` — the signal sync code will key on.
 - Error body envelope: `{ "error": { "code": "otp_invalid", "message": "…" } }`.
 - DTOs are `internal` wire types with `toDomain()` / `init(domain)`; public API returns domain types.
 
@@ -40,8 +40,9 @@ Only what the endpoints below need:
 | Endpoint | Auth | Used by |
 |---|---|---|
 | `POST /auth/otp/request` `{phone}` → 204 | – | member sign-in (7) |
-| `POST /auth/otp/verify` `{phone, code}` → `{token, memberId}` | – | member sign-in (7) |
-| `POST /guard/session` `{gateId, pin}` → `{token}` | – | guard sign-in (5) |
+| `POST /auth/otp/verify` `{phone, code}` → `{accessToken, refreshToken, memberId}` | – | member sign-in (7) |
+| `POST /auth/refresh` `{refreshToken}` → `{accessToken, refreshToken}` | – | `HTTPAPIClient` on 401 |
+| `POST /guard/session` `{gateId, pin}` → `{accessToken, refreshToken, gateId}` | – | guard sign-in (5) |
 | `GET /members/me` → `Member` | member | profile (8) |
 | `POST /passes/credential` `{devicePublicKey}` → `{payload, signature}` (base64) | member | pass (9) |
 | `GET /revocations?since=<cursor>` → `{passIds, cursor}` | guard | offline sync (3) |
@@ -51,7 +52,7 @@ Events, announcements, sponsorship, profile updates and plate lookup are added b
 
 ## Mock server (PoloMockServer)
 
-- `MockServer` actor — in-memory state seeded from fixtures: members, passes, guards, issued OTPs (demo code is always `123456`, clearly marked), session tokens, revocation list with a monotonically increasing cursor, received scan events keyed by idempotency key.
+- `MockServer` actor — in-memory state seeded from fixtures: members, passes, guards, issued OTPs (demo code is always `123456`, clearly marked), access-token epoch and consumed refresh tokens, revocation list with a monotonically increasing cursor, received scan events keyed by idempotency key.
 - Behaviour knobs (all `async` setters on the actor):
   - `latency: Duration` — default `.zero` in tests, ~300 ms in the demo; sleeps through an injected `Clock` so tests stay deterministic.
   - `isOffline: Bool` — every request fails with `URLError(.notConnectedToInternet)`.
@@ -67,10 +68,34 @@ Events, announcements, sponsorship, profile updates and plate lookup are added b
 - Endpoints are built by a `PoloAPI` namespace (`client.send(PoloAPI.me)`); `Endpoint` carries a decode-and-map closure, so a DTO → domain mapping failure surfaces as `.decoding`.
 - Extra `APIError.invalidRequest` for a request that can't be built (bad path, unencodable body).
 - An authenticated call without a token fails locally with `.unauthorized` and sends nothing.
-- Demo tokens encode the principal (`member.<uuid>`, `guard.<gateId>`), so a session survives an app relaunch even though the in-memory server doesn't.
+- Demo tokens are readable (`access:<principal>:<epoch>`, `refresh:<principal>:<nonce>`), so a session survives an app relaunch even though the in-memory server doesn't.
 - OTP: `/auth/otp/request` always returns 204 (no member enumeration); `verify` needs a prior request for a known phone + the demo code.
 - `URLSession` hands `URLProtocol` the body as `httpBodyStream`, not `httpBody` — `MockURLProtocol` reads the stream.
 - Knob setters are `setOffline(_:)` / `setLatency(_:)`; `storedScanEvents` exposes what reached the server.
+
+## Token refresh (added after review)
+
+The server's 401 is the **only** source of truth for token validity. The client never sees or reasons about an expiry time — client clocks drift and the server may invalidate a token early anyway, so a 401 path is needed regardless and proactive refresh would only be a second code path to keep correct.
+
+- **Wire:** sign-in (`/auth/otp/verify`, `/guard/session`) returns `accessToken` + `refreshToken`. New `POST /auth/refresh {refreshToken}` → new pair (internal `PoloAPI` endpoint, used only by the client).
+- **Server:** access tokens carry an epoch; `expireAccessTokens()` bumps it, invalidating every outstanding access token (demo/test knob). Refresh tokens **rotate**: each is single-use; reuse → 401 `refresh_token_invalid`. DEMO compromise: consumed refresh tokens are remembered in memory only, so after an app relaunch an old one works once more.
+- **`AuthSession` actor (PoloData)** holds the current `AuthTokens` and coordinates refresh:
+  - **single-flight** — the first 401 starts one refresh `Task`; concurrent 401s await the same task;
+  - **token comparison** — a request reports the token it was rejected with; if the session already holds a newer one, it retries with that, no refresh;
+  - refresh 401 → session ends (tokens cleared) → `.unauthorized`; refresh `.offline` / other errors → tokens kept, error surfaced;
+  - `end()` during an in-flight refresh wins: the late result is discarded.
+- **`HTTPAPIClient`** takes an `AuthSession` instead of a token closure. On 401 for an authenticated endpoint: get a valid token from the session, **retry exactly once**; a second 401 surfaces as `.unauthorized` (no loop).
+- Who calls `AuthSession.start(_:)` after sign-in and persists tokens (Keychain) is feature 7; routing to sign-in on `.unauthorized` is the coordinators' job.
+
+**Tests:**
+- 401 → one refresh → retry with the new token succeeds;
+- N concurrent requests all rejected → exactly one refresh, all succeed with the new token. The 401s are released together through a barrier; the asserted invariant holds under any interleaving, so the test is deterministic in outcome;
+- 401 with an already-replaced token → retry without refresh;
+- refresh 401 → `.unauthorized` and tokens cleared; refresh offline → `.offline`, tokens kept;
+- retry rejected again → `.unauthorized`, refresh called once;
+- `end()` during an in-flight refresh → tokens stay cleared, caller gets `.unauthorized`;
+- server: expired access → 401; refresh → working pair; reused refresh token → 401;
+- integration: sign in, `expireAccessTokens()`, `GET /members/me` still succeeds transparently.
 
 ## Out of scope
 - Repositories, SwiftData cache, Outbox, SyncEngine, retry/backoff policy (feature 3).

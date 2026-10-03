@@ -5,17 +5,13 @@ import Testing
 struct MockServerKnobTests {
     let server = MockServer()
 
-    private func signInGuard() async throws -> MockResponse {
-        try await server.send("POST", "/guard/session", json: #"{"gateId":"\#(Demo.gateId)","pin":"\#(Demo.guardPin)"}"#)
-    }
-
     @Test("failNext fails exactly that many requests, then the server recovers")
     func failsExactlyNRequests() async throws {
         await server.failNext(2, status: 503)
 
-        let first = try await signInGuard()
-        let second = try await signInGuard()
-        let third = try await signInGuard()
+        let first = try await server.signInGuard()
+        let second = try await server.signInGuard()
+        let third = try await server.signInGuard()
 
         #expect(first.status == 503)
         #expect(first.errorCode == "injected_failure")
@@ -28,12 +24,12 @@ struct MockServerKnobTests {
         await server.setOffline(true)
 
         let error = await #expect(throws: URLError.self) {
-            try await signInGuard()
+            try await server.signInGuard()
         }
         #expect(error?.code == .notConnectedToInternet)
 
         await server.setOffline(false)
-        #expect(try await signInGuard().status == 200)
+        #expect(try await server.signInGuard().status == 200)
     }
 
     @Test("An unknown route is a 404")

@@ -3,23 +3,20 @@ import Foundation
 import PoloData
 import PoloDomain
 
-/// Who a bearer token belongs to.
-enum Principal: Equatable {
+/// Who a token belongs to.
+enum Principal: Hashable {
     case member(UUID)
     case `guard`(gateId: String)
 
-    /// DEMO: tokens just encode the principal, so a session survives an app relaunch even though
-    /// the in-memory server doesn't. A real server issues opaque, expiring tokens.
-    var token: String {
+    var tokenComponent: String {
         switch self {
         case .member(let id): "member.\(id.uuidString)"
         case .guard(let gateId): "guard.\(gateId)"
         }
     }
 
-    init?(authorization: String?) {
-        guard let token = authorization?.split(separator: " ").last else { return nil }
-        let parts = token.split(separator: ".", maxSplits: 1).map(String.init)
+    init?(tokenComponent: Substring) {
+        let parts = tokenComponent.split(separator: ".", maxSplits: 1).map(String.init)
         guard parts.count == 2 else { return nil }
         switch parts[0] {
         case "member":
@@ -33,12 +30,24 @@ enum Principal: Equatable {
     }
 }
 
+/// DEMO token format: `access:<principal>:<epoch>` and `refresh:<principal>:<nonce>`.
+/// Readable so sessions survive an app relaunch with a fresh in-memory server; a real server issues
+/// opaque, signed tokens.
+enum DemoToken {
+    static func parse(_ token: String, kind: String) -> (principal: Principal, tail: String)? {
+        let parts = token.split(separator: ":")
+        guard parts.count == 3, parts[0] == kind, let principal = Principal(tokenComponent: parts[1]) else { return nil }
+        return (principal, String(parts[2]))
+    }
+}
+
 extension MockServer {
     func route(_ request: MockRequest) -> MockResponse {
         switch (request.method, request.path) {
         case ("POST", "/auth/otp/request"): requestOTP(request)
         case ("POST", "/auth/otp/verify"): verifyOTP(request)
         case ("POST", "/guard/session"): guardSession(request)
+        case ("POST", "/auth/refresh"): refresh(request)
         case ("GET", "/members/me"): withMember(request) { me(memberId: $0) }
         case ("POST", "/passes/credential"): withMember(request) { credential(request, memberId: $0) }
         case ("GET", "/revocations"): withGuard(request) { revocations(request) }
@@ -64,7 +73,7 @@ extension MockServer {
             return .error(status: 401, code: "otp_invalid", message: "The code is incorrect or has expired.")
         }
         otpRequested.remove(body.phone)
-        return .encoding(MemberSessionDTO(token: Principal.member(memberId).token, memberId: memberId))
+        return .encoding(MemberSessionDTO(tokens: issueTokens(for: .member(memberId)), memberId: memberId))
     }
 
     private func guardSession(_ request: MockRequest) -> MockResponse {
@@ -72,7 +81,27 @@ extension MockServer {
         guard guardPins[body.gateId] == body.pin else {
             return .error(status: 401, code: "pin_invalid", message: "Unknown gate or wrong PIN.")
         }
-        return .encoding(GuardSessionDTO(token: Principal.guard(gateId: body.gateId).token, gateId: body.gateId))
+        return .encoding(GuardSessionDTO(tokens: issueTokens(for: .guard(gateId: body.gateId)), gateId: body.gateId))
+    }
+
+    /// Rotates the pair: the presented refresh token is spent, so a second use is rejected.
+    private func refresh(_ request: MockRequest) -> MockResponse {
+        guard let body = decode(RefreshRequestDTO.self, from: request) else { return .badRequest }
+        guard let (principal, _) = DemoToken.parse(body.refreshToken, kind: "refresh"),
+              isKnown(principal),
+              !consumedRefreshTokens.contains(body.refreshToken)
+        else {
+            return .error(status: 401, code: "refresh_token_invalid", message: "Sign in again.")
+        }
+        consumedRefreshTokens.insert(body.refreshToken)
+        return .encoding(issueTokens(for: principal))
+    }
+
+    private func issueTokens(for principal: Principal) -> AuthTokensDTO {
+        AuthTokensDTO(
+            accessToken: "access:\(principal.tokenComponent):\(accessEpoch)",
+            refreshToken: "refresh:\(principal.tokenComponent):\(UUID().uuidString)"
+        )
     }
 
     // MARK: - Member
@@ -125,17 +154,30 @@ extension MockServer {
     // MARK: - Helpers
 
     private func withMember(_ request: MockRequest, _ handler: (UUID) -> MockResponse) -> MockResponse {
-        guard case .member(let id) = Principal(authorization: request.header("Authorization")) else {
-            return .unauthorized
-        }
+        guard case .member(let id) = authenticate(request) else { return .unauthorized }
         return handler(id)
     }
 
     private func withGuard(_ request: MockRequest, _ handler: () -> MockResponse) -> MockResponse {
-        guard case .guard(let gateId) = Principal(authorization: request.header("Authorization")),
-              guardPins[gateId] != nil
-        else { return .unauthorized }
+        guard case .guard = authenticate(request) else { return .unauthorized }
         return handler()
+    }
+
+    /// The principal behind a current-epoch access token, if it still exists.
+    private func authenticate(_ request: MockRequest) -> Principal? {
+        guard let token = request.header("Authorization")?.split(separator: " ").last,
+              let (principal, epoch) = DemoToken.parse(String(token), kind: "access"),
+              epoch == String(accessEpoch),
+              isKnown(principal)
+        else { return nil }
+        return principal
+    }
+
+    private func isKnown(_ principal: Principal) -> Bool {
+        switch principal {
+        case .member(let id): members[id] != nil
+        case .guard(let gateId): guardPins[gateId] != nil
+        }
     }
 
     private func decode<T: Decodable>(_ type: T.Type, from request: MockRequest) -> T? {

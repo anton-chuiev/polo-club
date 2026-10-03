@@ -1,23 +1,35 @@
 import Foundation
 
+/// The credentials of a signed-in session. The access token's lifetime is the server's business:
+/// the client learns it has expired only from a 401.
+public struct AuthTokens: Hashable, Codable, Sendable {
+    public let accessToken: String
+    public let refreshToken: String
+
+    public init(accessToken: String, refreshToken: String) {
+        self.accessToken = accessToken
+        self.refreshToken = refreshToken
+    }
+}
+
 /// Result of a member's OTP sign-in.
 public struct MemberSession: Hashable, Sendable {
-    public let token: String
+    public let tokens: AuthTokens
     public let memberId: UUID
 
-    public init(token: String, memberId: UUID) {
-        self.token = token
+    public init(tokens: AuthTokens, memberId: UUID) {
+        self.tokens = tokens
         self.memberId = memberId
     }
 }
 
 /// Result of a guard signing in at a gate.
 public struct GuardSession: Hashable, Sendable {
-    public let token: String
+    public let tokens: AuthTokens
     public let gateId: String
 
-    public init(token: String, gateId: String) {
-        self.token = token
+    public init(tokens: AuthTokens, gateId: String) {
+        self.tokens = tokens
         self.gateId = gateId
     }
 }

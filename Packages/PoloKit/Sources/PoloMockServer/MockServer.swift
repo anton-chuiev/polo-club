@@ -20,6 +20,10 @@ public actor MockServer {
     let passes: [Pass]
     let guardPins: [String: String]
     var otpRequested: Set<String> = []
+    /// Access tokens embed the epoch they were issued in; bumping it invalidates all of them at once.
+    var accessEpoch = 0
+    /// Refresh tokens are single-use. DEMO: kept in memory only, so they're forgotten on relaunch.
+    var consumedRefreshTokens: Set<String> = []
     /// Append-only; each entry's cursor is the server version at which the pass was revoked.
     var revocations: [(cursor: Int, passId: UUID)] = []
     var revocationCursor = 0
@@ -64,6 +68,11 @@ public actor MockServer {
     /// The next `count` requests fail with `status`, regardless of route.
     public func failNext(_ count: Int, status: Int) {
         injectedFailures = count > 0 ? (count, status) : nil
+    }
+
+    /// Every outstanding access token starts getting 401; refresh tokens keep working.
+    public func expireAccessTokens() {
+        accessEpoch += 1
     }
 
     public func revoke(passId: UUID) {

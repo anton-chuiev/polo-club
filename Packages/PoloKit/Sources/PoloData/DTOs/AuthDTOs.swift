@@ -9,17 +9,37 @@ package struct OTPVerifyRequestDTO: Codable, Sendable {
     package let code: String
 }
 
+package struct RefreshRequestDTO: Codable, Sendable {
+    package let refreshToken: String
+}
+
+package struct AuthTokensDTO: Codable, Sendable {
+    package let accessToken: String
+    package let refreshToken: String
+
+    package init(accessToken: String, refreshToken: String) {
+        self.accessToken = accessToken
+        self.refreshToken = refreshToken
+    }
+
+    func toDomain() -> AuthTokens {
+        AuthTokens(accessToken: accessToken, refreshToken: refreshToken)
+    }
+}
+
 package struct MemberSessionDTO: Codable, Sendable {
-    package let token: String
+    package let accessToken: String
+    package let refreshToken: String
     package let memberId: UUID
 
-    package init(token: String, memberId: UUID) {
-        self.token = token
+    package init(tokens: AuthTokensDTO, memberId: UUID) {
+        accessToken = tokens.accessToken
+        refreshToken = tokens.refreshToken
         self.memberId = memberId
     }
 
     func toDomain() -> MemberSession {
-        MemberSession(token: token, memberId: memberId)
+        MemberSession(tokens: AuthTokens(accessToken: accessToken, refreshToken: refreshToken), memberId: memberId)
     }
 }
 
@@ -29,15 +49,17 @@ package struct GuardSessionRequestDTO: Codable, Sendable {
 }
 
 package struct GuardSessionDTO: Codable, Sendable {
-    package let token: String
+    package let accessToken: String
+    package let refreshToken: String
     package let gateId: String
 
-    package init(token: String, gateId: String) {
-        self.token = token
+    package init(tokens: AuthTokensDTO, gateId: String) {
+        accessToken = tokens.accessToken
+        refreshToken = tokens.refreshToken
         self.gateId = gateId
     }
 
     func toDomain() -> GuardSession {
-        GuardSession(token: token, gateId: gateId)
+        GuardSession(tokens: AuthTokens(accessToken: accessToken, refreshToken: refreshToken), gateId: gateId)
     }
 }

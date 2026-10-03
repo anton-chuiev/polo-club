@@ -27,6 +27,15 @@ public enum PoloAPI {
         ) { $0.toDomain() }
     }
 
+    /// Used only by `HTTPAPIClient` when an access token is rejected.
+    static func refresh(refreshToken: String) -> Endpoint<AuthTokens> {
+        Endpoint(
+            method: .post, path: "/auth/refresh",
+            body: RefreshRequestDTO(refreshToken: refreshToken),
+            requiresAuth: false, dto: AuthTokensDTO.self
+        ) { $0.toDomain() }
+    }
+
     // MARK: - Member
 
     public static var me: Endpoint<Member> {

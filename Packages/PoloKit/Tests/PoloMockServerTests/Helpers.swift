@@ -6,11 +6,11 @@ import PoloData
 enum Demo {
     static let memberId = UUID(uuidString: "6F1C2D3E-0001-4A5B-9C8D-000000000001")!
     static let memberPhone = "+27820000001"
-    static let memberToken = "member.6F1C2D3E-0001-4A5B-9C8D-000000000001"
+    static let memberToken = "access:member.6F1C2D3E-0001-4A5B-9C8D-000000000001:0"
     static let passId = UUID(uuidString: "A1B2C3D4-0002-4E5F-8A9B-000000000001")!
     static let gateId = "main-gate"
     static let guardPin = "4321"
-    static let guardToken = "guard.main-gate"
+    static let guardToken = "access:guard.main-gate:0"
     /// Inside every demo pass's validity interval.
     static let now = ISO8601DateFormatter().date(from: "2026-10-03T10:00:15Z")!
 }
@@ -26,6 +26,14 @@ extension MockServer {
     ) async throws -> MockResponse {
         let headers = token.map { ["Authorization": "Bearer \($0)"] } ?? [:]
         return try await handle(MockRequest(method: method, path: path, query: query, headers: headers, body: json.map { Data($0.utf8) }))
+    }
+
+    func signInGuard() async throws -> MockResponse {
+        try await send("POST", "/guard/session", json: #"{"gateId":"\#(Demo.gateId)","pin":"\#(Demo.guardPin)"}"#)
+    }
+
+    func refresh(_ refreshToken: String) async throws -> MockResponse {
+        try await send("POST", "/auth/refresh", json: #"{"refreshToken":"\#(refreshToken)"}"#)
     }
 
     func signInMember() async throws -> MockResponse {

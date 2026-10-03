@@ -23,7 +23,10 @@ struct HTTPAPIClientTests {
     @Test("A body endpoint sends JSON with a matching content type")
     func buildsJSONBody() async throws {
         let stub = StubbedClient { _ in
-            MockResponse(status: 200, json: #"{"token":"t","memberId":"6F1C2D3E-0001-4A5B-9C8D-000000000001"}"#)
+            MockResponse(
+                status: 200,
+                json: #"{"accessToken":"a","refreshToken":"r","memberId":"6F1C2D3E-0001-4A5B-9C8D-000000000001"}"#
+            )
         }
 
         _ = try await stub.client.send(PoloAPI.verifyOTP(phone: "+27820000001", code: "123456"))
@@ -38,16 +41,16 @@ struct HTTPAPIClientTests {
 
     @Test("Authenticated endpoints carry the bearer token")
     func addsBearerToken() async throws {
-        let stub = StubbedClient(token: "abc") { _ in MockResponse(status: 200, json: WireJSON.member) }
+        let stub = StubbedClient { _ in MockResponse(status: 200, json: WireJSON.member) }
 
         _ = try await stub.client.send(PoloAPI.me)
 
-        #expect(await stub.request?.header("Authorization") == "Bearer abc")
+        #expect(await stub.request?.header("Authorization") == "Bearer access-1")
     }
 
     @Test("Public endpoints never send the token")
     func omitsTokenOnPublicEndpoints() async throws {
-        let stub = StubbedClient(token: "abc") { _ in .noContent }
+        let stub = StubbedClient { _ in .noContent }
 
         try await stub.client.send(PoloAPI.requestOTP(phone: "+27820000001"))
 
@@ -56,7 +59,7 @@ struct HTTPAPIClientTests {
 
     @Test("Without a session an authenticated call fails locally and sends nothing")
     func failsLocallyWithoutToken() async throws {
-        let stub = StubbedClient(token: nil) { _ in MockResponse(status: 200, json: WireJSON.member) }
+        let stub = StubbedClient(tokens: nil) { _ in MockResponse(status: 200, json: WireJSON.member) }
 
         await #expect(throws: APIError.unauthorized) {
             try await stub.client.send(PoloAPI.me)
@@ -161,8 +164,9 @@ struct HTTPAPIClientTests {
     func mapsStatusCodes(response: MockResponse, expected: APIError) async {
         let stub = StubbedClient { _ in response }
 
+        // A public endpoint, so a 401 maps directly instead of going through token refresh.
         await #expect(throws: expected) {
-            try await stub.client.send(PoloAPI.me)
+            try await stub.client.send(PoloAPI.guardSession(gateId: "main-gate", pin: "4321"))
         }
     }
 

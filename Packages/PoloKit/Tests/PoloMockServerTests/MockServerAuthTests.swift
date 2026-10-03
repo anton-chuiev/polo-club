@@ -13,7 +13,7 @@ struct MockServerAuthTests {
         #expect(response.status == 200)
         let session = try response.decoded(MemberSessionDTO.self)
         #expect(session.memberId == Demo.memberId)
-        #expect(session.token == Demo.memberToken)
+        #expect(session.accessToken == Demo.memberToken)
     }
 
     @Test("A wrong code is rejected")
@@ -47,7 +47,7 @@ struct MockServerAuthTests {
         let response = try await server.send("POST", "/guard/session", json: #"{"gateId":"\#(Demo.gateId)","pin":"\#(Demo.guardPin)"}"#)
 
         #expect(response.status == 200)
-        #expect(try response.decoded(GuardSessionDTO.self).token == Demo.guardToken)
+        #expect(try response.decoded(GuardSessionDTO.self).accessToken == Demo.guardToken)
     }
 
     @Test("A wrong PIN is rejected")
@@ -76,7 +76,7 @@ struct MockServerAuthTests {
 
     @Test("A guard token for an unknown gate is rejected")
     func rejectsUnknownGate() async throws {
-        let response = try await server.send("GET", "/revocations", token: "guard.back-door")
+        let response = try await server.send("GET", "/revocations", token: "access:guard.back-door:0")
 
         #expect(response.status == 401)
     }

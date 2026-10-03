@@ -17,6 +17,7 @@ In Progress
 - `MockURLProtocol` + lock-protected `MockServerRegistry` of handler closures keyed by header: server or test stub, isolated per test
 - Demo issuer key fixture in the mock server; public half as `ClubKeys.demoIssuerPublicKey` in `PoloSecurity`
 - Domain additions: `ScanEvent`, `ScanDecision`, `RevocationList`
+- Token refresh driven only by the server's 401: `AuthSession` actor with single-flight refresh, rotating refresh tokens, one retry per request
 - Tests: `PoloDataTests` (client unit tests with stub handler + one integration test via MockServer) + `PoloMockServerTests` (routing, auth, idempotency, cursor, knobs)
 
 ## Notes
