@@ -3,6 +3,7 @@ import Foundation
 public enum HTTPMethod: String, Sendable {
     case get = "GET"
     case post = "POST"
+    case put = "PUT"
 }
 
 /// A typed description of one API call: where it goes and how its response becomes a domain value.

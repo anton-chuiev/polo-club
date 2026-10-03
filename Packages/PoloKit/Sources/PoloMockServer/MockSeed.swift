@@ -12,19 +12,23 @@ public struct MockSeed: Sendable {
     public var guardPins: [String: String]
     /// Passes already revoked when the server starts (e.g. a reported lost card), in revocation order.
     public var revokedPassIds: [UUID]
+    /// The POPIA consent text members agree to when the server starts.
+    public var consentPolicy: ConsentPolicy
 
     public init(
         members: [Member],
         phones: [String: UUID],
         passes: [Pass],
         guardPins: [String: String],
-        revokedPassIds: [UUID] = []
+        revokedPassIds: [UUID] = [],
+        consentPolicy: ConsentPolicy
     ) {
         self.members = members
         self.phones = phones
         self.passes = passes
         self.guardPins = guardPins
         self.revokedPassIds = revokedPassIds
+        self.consentPolicy = consentPolicy
     }
 
     public static let demo: MockSeed = {
@@ -40,12 +44,14 @@ public struct MockSeed: Sendable {
         let members = try fixture([MemberFixture].self, named: "members")
         let passes = try fixture([PassFixture].self, named: "passes")
         let guards = try fixture([GuardFixture].self, named: "guards")
+        let consentPolicy = try fixture(ConsentPolicyDTO.self, named: "consent-policy")
         return try MockSeed(
             members: members.map { try $0.member.toDomain() },
             phones: Dictionary(uniqueKeysWithValues: members.map { ($0.phone, $0.member.id) }),
             passes: passes.map(\.pass),
             guardPins: Dictionary(uniqueKeysWithValues: guards.map { ($0.gateId, $0.pin) }),
-            revokedPassIds: passes.filter { $0.revoked == true }.map(\.id)
+            revokedPassIds: passes.filter { $0.revoked == true }.map(\.id),
+            consentPolicy: try consentPolicy.toDomain()
         )
     }
 

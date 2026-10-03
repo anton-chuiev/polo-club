@@ -37,4 +37,20 @@ struct MockServerIntegrationTests {
         #expect(member.id == session.memberId)
         #expect(await auth.tokens != session.tokens)
     }
+
+    @Test("A member agrees to the current policy and the server keeps the record")
+    func acceptsConsentThroughFullStack() async throws {
+        let client = client
+        try await client.send(PoloAPI.requestOTP(phone: "+27820000001"))
+        let session = try await client.send(PoloAPI.verifyOTP(phone: "+27820000001", code: MockServer.demoOTP))
+        await auth.start(session.tokens)
+        let repository = ConsentRepository(api: client)
+
+        #expect(try await repository.record() == nil)
+        let policy = try await repository.policy()
+        let accepted = try await repository.accept(policy.requiredPurposes, version: policy.version)
+
+        #expect(policy.isSatisfied(by: accepted))
+        #expect(try await repository.record() == accepted)
+    }
 }

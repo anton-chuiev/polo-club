@@ -66,3 +66,10 @@ PoloGuard shows the offline path: scan log with pending/synced state, a sync ban
 - Manual plate/ID lookup dropped from the MVP (not in the brief, online-only, needed a SwiftData migration) → backlog "After the MVP", with two migration traps found by tests: Codable-enum attributes aren't filled by lightweight migration, and a model class shared by two schema versions breaks one of them
 - Anti-passback is per device (other gates' scans aren't pulled). Flow checked by hand in the simulator
 - Details: `context/features/guard-log-sync-spec.md`
+
+### 2026-10-03 — Member Auth & Consent — Completed
+PoloMember gets its shell and front door: two-step mock OTP sign-in (SA numbers normalised to `+27…`), session and last accepted consent kept in the Keychain, and a versioned POPIA consent screen (required `accessControl`, optional plates/photo/club updates, nothing pre-ticked) backed by new `ConsentRepository` + mock server consent routes. 19 new PoloKit tests (131 total) + 23 PoloMember test functions.
+- Launch with a cached consent goes straight to Home; online, only the policy version is re-checked (the in-memory server forgets consents on relaunch). A 409 on Agree reloads the new policy and clears the choices
+- An optional typed-throws closure needs the iOS 18 runtime, so it won't compile for iOS 17; non-optional ones are fine
+- PoloMember bundle ids moved to `com.antonchuiev.poloclub.*` for free provisioning; flow verified on an iPhone XR
+- Details: `context/features/member-auth-consent-spec.md`

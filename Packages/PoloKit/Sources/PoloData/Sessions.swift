@@ -12,8 +12,8 @@ public struct AuthTokens: Hashable, Codable, Sendable {
     }
 }
 
-/// Result of a member's OTP sign-in.
-public struct MemberSession: Hashable, Sendable {
+/// Result of a member's OTP sign-in. Codable so the app can keep it in the Keychain.
+public struct MemberSession: Hashable, Codable, Sendable {
     public let tokens: AuthTokens
     public let memberId: UUID
 

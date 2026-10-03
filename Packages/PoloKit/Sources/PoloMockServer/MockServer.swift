@@ -28,6 +28,9 @@ public actor MockServer {
     var revocations: [(cursor: Int, passId: UUID)] = []
     var revocationCursor = 0
     var scanEvents: [UUID: ScanEvent] = [:]
+    var consentPolicy: ConsentPolicy
+    /// Each member's latest agreement. DEMO: in memory only, so it's forgotten on relaunch.
+    var consents: [UUID: ConsentRecord] = [:]
 
     /// - Parameters:
     ///   - latency: simulated round-trip time; keep `.zero` in tests.
@@ -43,6 +46,7 @@ public actor MockServer {
         phones = seed.phones
         passes = seed.passes
         guardPins = seed.guardPins
+        consentPolicy = seed.consentPolicy
         for passId in seed.revokedPassIds {
             revocationCursor += 1
             revocations.append((revocationCursor, passId))
@@ -82,6 +86,11 @@ public actor MockServer {
     public func revoke(passId: UUID) {
         revocationCursor += 1
         revocations.append((revocationCursor, passId))
+    }
+
+    /// Publishes a new version of the same consent text, so every member has to agree again.
+    public func bumpConsentPolicyVersion() {
+        consentPolicy = ConsentPolicy(version: consentPolicy.version + 1, items: consentPolicy.items)
     }
 
     /// Everything uploaded so far, oldest first — lets demos and tests see what reached the server.
