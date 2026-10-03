@@ -1,33 +1,18 @@
-# Current Feature: Networking & Mock Server
+# Current Feature
 
 ## Status
 
 <!-- Not Started|In Progress|Completed -->
 
-In Progress
+Not Started
 
 ## Goals
 
 <!-- Goals & requirements -->
 
-- New PoloKit targets `PoloData` (networking only) and `PoloMockServer`, both in the umbrella `PoloKit` product
-- `APIClient` protocol (typed `APIError`) + `HTTPAPIClient` on `URLSession` with bearer auth, JSON DTOs mapped to domain types
-- MVP endpoints: OTP request/verify, guard session, `members/me`, `passes/credential`, `revocations?since=`, `scan-events` (idempotent batch)
-- `MockServer` actor with seeded fixture state, latency (injected clock), offline mode, `failNext` error injection, `revoke` hook
-- `MockURLProtocol` + lock-protected `MockServerRegistry` of handler closures keyed by header: server or test stub, isolated per test
-- Demo issuer key fixture in the mock server; public half as `ClubKeys.demoIssuerPublicKey` in `PoloSecurity`
-- Domain additions: `ScanEvent`, `ScanDecision`, `RevocationList`
-- Token refresh driven only by the server's 401: `AuthSession` actor with single-flight refresh, rotating refresh tokens, one retry per request
-- Tests: `PoloDataTests` (client unit tests with stub handler + one integration test via MockServer) + `PoloMockServerTests` (routing, auth, idempotency, cursor, knobs)
-
 ## Notes
 
 <!-- Any extra notes -->
-
-- No repositories, SwiftData, Outbox or retry policy — that's feature 3 (`offline-sync`)
-- Endpoints for events, announcements, sponsorship, profile updates, plate lookup arrive with their features
-- Demo OTP is always `123456`; demo keys are fixtures, clearly marked
-- Spec: `context/features/networking-mock-server-spec.md`
 
 ## History
 
@@ -46,3 +31,10 @@ PoloKit split into `PoloDomain` + `PoloSecurity`; device-bound rotating pass tok
 - Signatures cover the exact received bytes (no JSON re-encode); unknown claims version → `unsupportedVersion`, not `malformed`
 - Xcode project moved to repo root; package tests run from `Packages/PoloKit` (project-level PoloKit scheme has no test action)
 - Details: `context/features/domain-security-spec.md`
+
+### 2026-10-03 — Networking & Mock Server — Completed
+`PoloData` networking (`APIClient` with typed `APIError`, `HTTPAPIClient`, `PoloAPI` endpoints, `package` DTOs) answered by an in-process `MockServer` actor through `MockURLProtocol`; 401-driven token refresh via a single-flight `AuthSession` actor. 46 new Swift Testing tests (70 total).
+- 401 is the only expiry signal (no client-side `expiresAt`); concurrent 401s share one refresh; refresh tokens rotate; wrong role → 403 so it never triggers a refresh
+- `MockURLProtocol` looks up a per-session handler by header — server or canned stub — so client unit tests don't depend on server logic; URLSession delivers bodies as `httpBodyStream`
+- Demo tokens are readable so sessions survive relaunch of the in-memory server; consumed refresh tokens are forgotten on relaunch (demo compromise)
+- Details: `context/features/networking-mock-server-spec.md`
