@@ -1,32 +1,18 @@
-# Current Feature: Member Auth & Consent
+# Current Feature
 
 ## Status
 
 <!-- Not Started|In Progress|Completed -->
 
-In Progress
+Not Started
 
 ## Goals
 
 <!-- Goals & requirements -->
 
-- PoloMember gets its app shell, mirroring PoloGuard: `App/` (AppContainer, AppCoordinator), `Presentation/<Feature>/`; ContentView switches on the coordinator's route
-- Mock OTP sign-in in two steps: phone number → `PoloAPI.requestOTP`, then a 6-digit code → `PoloAPI.verifyOTP` → `MemberSession`; DEBUG shows the demo phones and code `123456`
-- Session kept in the Keychain (`KeychainValueStore`, `MemberSession` becomes `Codable`), restored on launch; `AuthSession.onChange` keeps rotated tokens current; sign-out ends the session and clears the Keychain
-- POPIA consent flow after sign-in: versioned consent record (purposes, version, timestamp) in `PoloDomain`; member sees what is collected and why, accepts the current version per purpose; required consent of the current version gates the rest of the app (home placeholder for now)
-- Mock server stores consent per member (`GET`/`PUT /members/me/consent` or similar) and reports the current version; a stale version sends the member back through the consent screen
-- Typed errors in view models (wrong/expired code, offline, unavailable, cancelled → idle), double-tap guarded
-- Unit tests: sign-in VMs (both steps, error mapping, race guard), consent VM, consent DTO mapping, mock server consent routes, coordinator routing only where it has logic
-
 ## Notes
 
 <!-- Any extra notes -->
-
-- Backlog #7. Backend already has `/auth/otp/request` + `/auth/otp/verify` (demo code `123456`, phones from `members.json`) and `AuthSession` refresh — reuse, don't rebuild
-- Personal data (ID number, plates, photo) is collected in feature 8 (`member-profile`) and only after consent; withdraw/export/delete is feature 13 (`member-privacy`) — out of scope here
-- Never log phone numbers, codes or tokens (POPIA)
-- Decisions: required `accessControl` + optional plates/photo/club updates; consent cached in the Keychain for offline launch; SA-only phone (+27); Home is a placeholder with sign-out
-- Details: `context/features/member-auth-consent-spec.md`
 
 ## History
 
@@ -80,3 +66,10 @@ PoloGuard shows the offline path: scan log with pending/synced state, a sync ban
 - Manual plate/ID lookup dropped from the MVP (not in the brief, online-only, needed a SwiftData migration) → backlog "After the MVP", with two migration traps found by tests: Codable-enum attributes aren't filled by lightweight migration, and a model class shared by two schema versions breaks one of them
 - Anti-passback is per device (other gates' scans aren't pulled). Flow checked by hand in the simulator
 - Details: `context/features/guard-log-sync-spec.md`
+
+### 2026-10-03 — Member Auth & Consent — Completed
+PoloMember gets its shell and front door: two-step mock OTP sign-in (SA numbers normalised to `+27…`), session and last accepted consent kept in the Keychain, and a versioned POPIA consent screen (required `accessControl`, optional plates/photo/club updates, nothing pre-ticked) backed by new `ConsentRepository` + mock server consent routes. 19 new PoloKit tests (131 total) + 23 PoloMember test functions.
+- Launch with a cached consent goes straight to Home; online, only the policy version is re-checked (the in-memory server forgets consents on relaunch). A 409 on Agree reloads the new policy and clears the choices
+- An optional typed-throws closure needs the iOS 18 runtime, so it won't compile for iOS 17; non-optional ones are fine
+- PoloMember bundle ids moved to `com.antonchuiev.poloclub.*` for free provisioning; flow verified on an iPhone XR
+- Details: `context/features/member-auth-consent-spec.md`
