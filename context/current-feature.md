@@ -1,31 +1,18 @@
-# Current Feature: Offline Sync
+# Current Feature
 
 ## Status
 
 <!-- Not Started|In Progress|Completed -->
 
-In Progress
+Not Started
 
 ## Goals
 
 <!-- Goals & requirements -->
 
-- SwiftData persistence in `PoloData`: `ScanEventRecord` (unique idempotency key, `syncedAt == nil` = outbox), `RevokedPassRecord`, `SyncCursorRecord`; `PoloStore(inMemory:)`; all access through a `@ModelActor` `LocalStore`
-- `ScanLogRepository` (`record`, `recent`, `pendingCount`) and `RevocationRepository` (`revokedPassIds`) protocols in `PoloDomain`, SwiftData implementations in `PoloData`; `@Model` types never leave `PoloData`
-- `SyncEngine` actor: single-flight `syncNow()` — pull revocations by cursor, then push pending scans in batches of 50; `accepted` and `duplicates` both mark synced; periodic `start(interval:)`/`stop()` on an injected clock
-- Error policy: offline → quiet `.offline` report, nothing marked; 5xx/transport → `.failed` + `RetryPolicy` backoff on the loop; unauthorized/decoding → `.failed`; pending scans are never dropped
-- `ConflictResolver`: revocations server-wins (additive merge; server cursor regression → refetch from 0 and replace); scan events append-only, dedup by idempotency key
-- Swift Testing coverage: repositories, resolver, sync engine (offline, 5xx, duplicates, batching, single-flight), retry policy, one `MockServer` integration test
-
 ## Notes
 
 <!-- Any extra notes -->
-
-- Spec: `context/features/offline-sync-spec.md`
-- No UI (scan log/banner/Offline toggle = feature 6); no gate wiring (feature 5)
-- Member profile versioned LWW deferred to feature 8 — no profile write endpoint or `version` field yet
-- No `NWPathMonitor`: the mock server's offline mode is invisible to it; periodic loop + manual sync cover the demo
-- Tests: in-memory `ModelContainer`, existing `StubbedClient` with real wire JSON, injected clock, `Barrier` for single-flight — no sleeping
 
 ## History
 
@@ -51,3 +38,10 @@ PoloKit split into `PoloDomain` + `PoloSecurity`; device-bound rotating pass tok
 - `MockURLProtocol` looks up a per-session handler by header — server or canned stub — so client unit tests don't depend on server logic; URLSession delivers bodies as `httpBodyStream`
 - Demo tokens are readable so sessions survive relaunch of the in-memory server; consumed refresh tokens are forgotten on relaunch (demo compromise)
 - Details: `context/features/networking-mock-server-spec.md`
+
+### 2026-10-03 — Offline Sync — Completed
+Guard-side offline store in `PoloData`: SwiftData scan log (pending scans are the outbox) and cached revocation list behind a `@ModelActor` `LocalStore`, exposed via `PoloStore` repositories; single-flight `SyncEngine` pulls revocations by cursor, then uploads scans in batches, with a periodic loop and backoff. 26 new Swift Testing tests (96 total).
+- Revocations server-wins; a server cursor that went backwards (mock relaunch) triggers a full refetch that replaces the local list; upload `duplicates` count as synced
+- `record` checks for an existing id instead of the `.unique` upsert, which would reset `syncedAt`; no per-record attempt count — backoff is per engine, from consecutive failed runs
+- Loop holds the engine weakly; single-flight tested by invariant (each scan uploaded exactly once), loop timing by a `ManualSleeper`
+- Details: `context/features/offline-sync-spec.md`
