@@ -50,6 +50,26 @@ public enum PoloAPI {
         ) { $0.toDomain() }
     }
 
+    // MARK: - Consent
+
+    /// Public: the policy text isn't personal data.
+    public static var consentPolicy: Endpoint<ConsentPolicy> {
+        Endpoint(method: .get, path: "/consent/policy", requiresAuth: false, dto: ConsentPolicyDTO.self) { try $0.toDomain() }
+    }
+
+    /// 404 when the member hasn't agreed to anything yet.
+    public static var myConsent: Endpoint<ConsentRecord> {
+        Endpoint(method: .get, path: "/members/me/consent", requiresAuth: true, dto: ConsentRecordDTO.self) { try $0.toDomain() }
+    }
+
+    public static func acceptConsent(_ purposes: Set<ConsentPurpose>, version: Int) -> Endpoint<ConsentRecord> {
+        Endpoint(
+            method: .put, path: "/members/me/consent",
+            body: ConsentAcceptRequestDTO(version: version, grantedPurposes: purposes),
+            requiresAuth: true, dto: ConsentRecordDTO.self
+        ) { try $0.toDomain() }
+    }
+
     // MARK: - Guard
 
     public static func revocations(since cursor: Int) -> Endpoint<RevocationList> {

@@ -1,0 +1,56 @@
+import Foundation
+import PoloData
+import PoloDomain
+import PoloMockServer
+
+/// Composition root: builds the object graph once per launch.
+final class AppContainer {
+    let api: any APIClient
+    let auth: AuthSession
+    let consent: ConsentRepository
+    let sessionStore: any SecureValueStore<MemberSession>
+    /// The last consent the member agreed to — lets the app open offline after a restart.
+    let consentCache: any SecureValueStore<ConsentRecord>
+    /// The session saved by an earlier launch.
+    let restoredSession: MemberSession?
+
+    /// The demo backend. Sessions hold it weakly, so the container keeps it alive.
+    private let server = MockServer(latency: .milliseconds(300))
+
+    init() {
+        let service = "com.antonchuiev.poloclub.polomember"
+        let sessionStore = KeychainValueStore<MemberSession>(service: service, account: "member-session")
+        // An unreadable item is treated as signed out; the member simply signs in again.
+        let restoredSession = try? sessionStore.load()
+        let auth = AuthSession(tokens: restoredSession?.tokens) { tokens in
+            Self.persist(tokens, in: sessionStore)
+        }
+        // A literal URL: it can't fail to parse.
+        let baseURL = URL(string: "https://api.poloclub.test")!
+        let api = HTTPAPIClient(session: server.makeSession(), baseURL: baseURL, auth: auth)
+
+        self.sessionStore = sessionStore
+        self.restoredSession = restoredSession
+        self.auth = auth
+        self.api = api
+        consent = ConsentRepository(api: api)
+        consentCache = KeychainValueStore<ConsentRecord>(service: service, account: "consent")
+    }
+
+    #if DEBUG
+    func bumpConsentPolicyVersion() async {
+        await server.bumpConsentPolicyVersion()
+    }
+    #endif
+
+    /// Keeps the Keychain copy in step with `AuthSession`, including token pairs rotated by a refresh.
+    /// Sign-in saves the full session (with the member id) first; here only the tokens change.
+    private nonisolated static func persist(_ tokens: AuthTokens?, in store: KeychainValueStore<MemberSession>) {
+        guard let tokens else {
+            try? store.delete()
+            return
+        }
+        guard let current = try? store.load() else { return }
+        try? store.save(MemberSession(tokens: tokens, memberId: current.memberId))
+    }
+}
