@@ -17,9 +17,10 @@ struct PassRepositoryTests {
 
     let deviceKeys = InMemoryValueStore<Data>()
     let cache = InMemoryValueStore<PassRepository.CacheEntry>()
+    let fence = SessionFence()
 
     func makeRepository(_ client: StubbedClient, issuer: Curve25519.Signing.PrivateKey = Self.issuerKey) -> PassRepository {
-        PassRepository(api: client.client, deviceKeyStore: deviceKeys, cache: cache, issuerPublicKey: issuer.publicKey)
+        PassRepository(api: client.client, deviceKeyStore: deviceKeys, cache: cache, fence: fence, issuerPublicKey: issuer.publicKey)
     }
 
     /// Answers like the club server: issues a credential for the device key in the request body.
@@ -154,6 +155,7 @@ struct PassRepositoryTests {
             api: client.client,
             deviceKeyStore: InMemoryValueStore<Data>(failingWith: .unexpectedStatus(-25_300)),
             cache: cache,
+            fence: fence,
             issuerPublicKey: Self.issuerKey.publicKey
         )
 
@@ -193,5 +195,26 @@ struct PassRepositoryTests {
 
         #expect(repository.cachedPass() == nil)
         #expect(deviceKeys.value == nil)
+    }
+
+    @Test("A refresh still in flight at sign-out doesn't write the member's pass back")
+    func signOutDuringRefresh() async throws {
+        let started = Gate()
+        let release = Gate()
+        let repository = makeRepository(StubbedClient { request in
+            guard request.path == "/members/me" else { return try Self.issue(for: request) }
+            await started.open()
+            await release.wait()
+            return MockResponse(status: 200, json: Self.memberJSON)
+        })
+        let refresh = Task { try await repository.refresh() }
+        await started.wait()
+
+        fence.endSession()
+        repository.clear()
+        await release.open()
+        _ = try await refresh.value
+
+        #expect(cache.value == nil)
     }
 }

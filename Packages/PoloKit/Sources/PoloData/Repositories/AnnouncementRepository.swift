@@ -5,10 +5,12 @@ import PoloDomain
 public struct AnnouncementRepository: Sendable {
     private let api: any APIClient
     private let cache: any ValueStore<[Announcement]>
+    private let fence: SessionFence
 
-    public init(api: any APIClient, cache: any ValueStore<[Announcement]>) {
+    public init(api: any APIClient, cache: any ValueStore<[Announcement]>, fence: SessionFence) {
         self.api = api
         self.cache = cache
+        self.fence = fence
     }
 
     /// The last feed fetched on this device; `nil` when there is none or it can't be read.
@@ -18,13 +20,15 @@ public struct AnnouncementRepository: Sendable {
 
     /// Fetches the feed and caches it. Any failure leaves the cache as it was.
     public func refresh() async throws(APIError) -> [Announcement] {
+        let generation = fence.current()
         let announcements = try await api.send(PoloAPI.announcements)
         // Best effort: without the cache the feed still shows now, just not after an offline relaunch.
-        try? cache.save(announcements)
+        // Not after a sign-out that happened while the request was in flight: it has already cleared the cache.
+        fence.save(ifStill: generation) { try? cache.save(announcements) }
         return announcements
     }
 
-    /// Sign-out: the next member on this device starts without a cached feed.
+    /// Sign-out (after `SessionFence.endSession()`): the next member on this device starts without a cached feed.
     public func clear() {
         try? cache.delete()
     }

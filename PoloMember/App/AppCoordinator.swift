@@ -125,6 +125,8 @@ final class AppCoordinator {
     }
 
     func signOut() async {
+        // First: a refresh whose answer arrives from here on can't cache it, so the clears below are final.
+        container.sessionFence.endSession()
         await container.auth.end()
         // `AuthSession` already cleared the session item through its change handler; this covers a session it never held.
         try? container.sessionStore.delete()
