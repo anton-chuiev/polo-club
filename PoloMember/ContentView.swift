@@ -19,7 +19,11 @@ struct ContentView: View {
             case .consent:
                 ConsentView(viewModel: coordinator.makeConsentViewModel()) { await coordinator.signOut() }
             case .home:
-                MainTabView(passViewModel: coordinator.makePassViewModel(), actions: menuActions)
+                MainTabView(
+                    passViewModel: coordinator.makePassViewModel(),
+                    scheduleViewModel: coordinator.makeScheduleViewModel(),
+                    actions: menuActions
+                )
             }
         }
         .task(id: coordinator.route) {

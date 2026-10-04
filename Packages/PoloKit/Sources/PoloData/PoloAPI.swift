@@ -50,6 +50,11 @@ public enum PoloAPI {
         ) { $0.toDomain() }
     }
 
+    /// Upcoming events (not yet ended), soonest first.
+    public static var events: Endpoint<[ClubEvent]> {
+        Endpoint(method: .get, path: "/events", requiresAuth: true, dto: [ClubEventDTO].self) { try $0.map { try $0.toDomain() } }
+    }
+
     // MARK: - Consent
 
     /// Public: the policy text isn't personal data.

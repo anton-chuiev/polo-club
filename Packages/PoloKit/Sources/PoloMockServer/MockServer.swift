@@ -9,6 +9,8 @@ public actor MockServer {
     public static let demoOTP = "123456"
 
     private let sleep: @Sendable (Duration) async throws -> Void
+    /// What "upcoming" is measured against — inject a fixed date in tests.
+    let now: @Sendable () -> Date
     let issuer = PassIssuer(signingKey: DemoIssuerKey.privateKey)
 
     public private(set) var latency: Duration
@@ -31,22 +33,27 @@ public actor MockServer {
     var consentPolicy: ConsentPolicy
     /// Each member's latest agreement. DEMO: in memory only, so it's forgotten on relaunch.
     var consents: [UUID: ConsentRecord] = [:]
+    let events: [ClubEvent]
 
     /// - Parameters:
     ///   - latency: simulated round-trip time; keep `.zero` in tests.
     ///   - clock: what `latency` sleeps on — inject a test clock to control it.
+    ///   - now: the current date, for filtering out past events.
     public init<C: Clock>(
         seed: MockSeed = .demo,
         latency: Duration = .zero,
-        clock: C = ContinuousClock()
+        clock: C = ContinuousClock(),
+        now: @escaping @Sendable () -> Date = Date.init
     ) where C.Duration == Duration {
         self.sleep = { try await clock.sleep(for: $0) }
+        self.now = now
         self.latency = latency
         members = Dictionary(uniqueKeysWithValues: seed.members.map { ($0.id, $0) })
         phones = seed.phones
         passes = seed.passes
         guardPins = seed.guardPins
         consentPolicy = seed.consentPolicy
+        events = seed.events
         for passId in seed.revokedPassIds {
             revocationCursor += 1
             revocations.append((revocationCursor, passId))

@@ -9,7 +9,9 @@ final class AppContainer {
     let auth: AuthSession
     let consent: ConsentRepository
     let passes: PassRepository
+    let events: EventRepository
     let wallet: any WalletService
+    let calendar: any CalendarService
     let sessionStore: any SecureValueStore<MemberSession>
     /// The last consent the member agreed to — lets the app open offline after a restart.
     let consentCache: any SecureValueStore<ConsentRecord>
@@ -42,7 +44,10 @@ final class AppContainer {
             deviceKeyStore: KeychainValueStore<Data>(service: service, account: "device-key"),
             cache: KeychainValueStore<PassRepository.CacheEntry>(service: service, account: "pass")
         )
+        // Not personal data, so a plain file rather than the Keychain.
+        events = EventRepository(api: api, cache: FileValueStore<[ClubEvent]>.applicationSupport(named: "events.json"))
         wallet = MockWalletService()
+        calendar = EventKitCalendarService()
     }
 
     #if DEBUG
