@@ -80,3 +80,10 @@ PoloMember gets a Pass tab: card with a QR rotating every 30 s (countdown ring, 
 - Home → `TabView`; the "Demo" button → `ellipsis.circle` "More" menu (sign-out + DEBUG "Revoke my pass"). Sign-out also clears pass, device key and Wallet flags
 - Each app runs its own in-process mock server, so a member-side revoke never reaches PoloGuard; relaunching restores the pass. Flow checked by hand in the simulator
 - Details: `context/features/member-pass-wallet-spec.md`
+
+### 2026-10-04 — Member Schedule & Calendar — Completed
+PoloMember gets a Schedule tab: upcoming matches and social events grouped by club day or in a `UICalendarView` month, cached offline, with "Add to Calendar" through the system `EKEventEditViewController`. PoloKit: `ClubEvent`, `GET /events` with a day-offset `events.json`, `FileValueStore` + `EventRepository`. 16 new PoloKit tests (165 total) + 20 PoloMember test functions.
+- `EKEventEditViewController` needs no calendar permission since iOS 17 (out of process): no usage string, no prompt; the app only learns saved vs cancelled, so "Added" is a local flag. Times and grouping use the club time zone `Africa/Johannesburg`
+- Non-personal cache goes to a JSON file (`ValueStore`), not the Keychain or SwiftData; ended events are filtered when read, so a stale offline cache never shows them
+- Found: sign-out during a refresh can re-write a cache — harmless for the schedule, but `PassRepository` has the same race with personal data (follow-up fix). Flow checked by hand in the simulator
+- Details: `context/features/member-schedule-spec.md`
