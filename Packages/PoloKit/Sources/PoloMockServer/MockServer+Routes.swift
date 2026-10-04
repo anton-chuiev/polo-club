@@ -118,7 +118,8 @@ extension MockServer {
         guard let body = decode(CredentialRequestDTO.self, from: request),
               let deviceKey = try? Curve25519.Signing.PublicKey(rawRepresentation: body.devicePublicKey)
         else { return .badRequest }
-        guard let pass = passes.first(where: { $0.memberId == memberId && $0.kind == .member }) else {
+        let revoked = Set(revocations.map(\.passId))
+        guard let pass = passes.first(where: { $0.memberId == memberId && $0.kind == .member && !revoked.contains($0.id) }) else {
             return .error(status: 404, code: "pass_not_found", message: "This member has no active pass.")
         }
         guard let credential = try? issuer.issue(pass: pass, devicePublicKey: deviceKey) else {

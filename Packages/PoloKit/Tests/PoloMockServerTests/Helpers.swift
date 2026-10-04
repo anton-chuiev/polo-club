@@ -8,6 +8,8 @@ enum Demo {
     static let memberPhone = "+27820000001"
     static let memberToken = "access:member.6F1C2D3E-0001-4A5B-9C8D-000000000001:0"
     static let passId = UUID(uuidString: "A1B2C3D4-0002-4E5F-8A9B-000000000001")!
+    static let jamesToken = "access:member.6F1C2D3E-0001-4A5B-9C8D-000000000002:0"
+    static let jamesPassId = UUID(uuidString: "A1B2C3D4-0002-4E5F-8A9B-000000000002")!
     /// James's old pass, revoked in the seed (lost card).
     static let revokedPassId = UUID(uuidString: "A1B2C3D4-0002-4E5F-8A9B-000000000003")!
     static let gateId = "main-gate"
