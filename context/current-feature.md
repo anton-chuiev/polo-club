@@ -73,3 +73,10 @@ PoloMember gets its shell and front door: two-step mock OTP sign-in (SA numbers 
 - An optional typed-throws closure needs the iOS 18 runtime, so it won't compile for iOS 17; non-optional ones are fine
 - PoloMember bundle ids moved to `com.antonchuiev.poloclub.*` for free provisioning; flow verified on an iPhone XR
 - Details: `context/features/member-auth-consent-spec.md`
+
+### 2026-10-04 — Member Pass & Wallet — Completed
+PoloMember gets a Pass tab: card with a QR rotating every 30 s (countdown ring, full brightness), working offline from a Keychain-cached device key + credential + member, and "Add to Apple Wallet" behind a mocked `WalletService`. PoloKit: `SignedCredential.pass(verifiedWith:)`, `PassRepository`, `/passes/credential` skips revoked passes. 18 new PoloKit tests (149 total) + 21 PoloMember test functions.
+- Device key lives in the Keychain (`ThisDeviceOnly`): Secure Enclave is P-256 only, tokens are Ed25519. Only the credential call's 404 means "no active pass"; offline or server errors keep the cached pass
+- Home → `TabView`; the "Demo" button → `ellipsis.circle` "More" menu (sign-out + DEBUG "Revoke my pass"). Sign-out also clears pass, device key and Wallet flags
+- Each app runs its own in-process mock server, so a member-side revoke never reaches PoloGuard; relaunching restores the pass. Flow checked by hand in the simulator
+- Details: `context/features/member-pass-wallet-spec.md`

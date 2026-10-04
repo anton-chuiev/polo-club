@@ -19,7 +19,7 @@ struct ContentView: View {
             case .consent:
                 ConsentView(viewModel: coordinator.makeConsentViewModel()) { await coordinator.signOut() }
             case .home:
-                HomeView(onSignOut: { await coordinator.signOut() }, onPublishNewPolicy: publishNewPolicy)
+                MainTabView(passViewModel: coordinator.makePassViewModel(), actions: menuActions)
             }
         }
         .task(id: coordinator.route) {
@@ -27,11 +27,15 @@ struct ContentView: View {
         }
     }
 
-    private var publishNewPolicy: (() async -> Void)? {
+    private var menuActions: MemberMenuActions {
         #if DEBUG
-        { await coordinator.publishNewConsentPolicy() }
+        MemberMenuActions(
+            signOut: { await coordinator.signOut() },
+            publishNewPolicy: { await coordinator.publishNewConsentPolicy() },
+            revokePass: { await coordinator.revokePass($0) }
+        )
         #else
-        nil
+        MemberMenuActions(signOut: { await coordinator.signOut() }, publishNewPolicy: nil, revokePass: nil)
         #endif
     }
 }

@@ -2,6 +2,7 @@ import Foundation
 import Observation
 import PoloData
 import PoloDomain
+import PoloSecurity
 
 /// Owns the top-level route and builds each screen's view model with its dependencies.
 @Observable
@@ -58,6 +59,18 @@ final class AppCoordinator {
         )
     }
 
+    func makePassViewModel() -> PassViewModel {
+        let passes = container.passes
+        return PassViewModel(
+            cached: passes.cachedPass(),
+            refresh: { () throws(PassError) in try await passes.refresh() },
+            // A missing device key means no code; the next refresh creates a key and re-binds the credential.
+            makeCode: { credential, date in try? passes.presenter().qrPayload(for: credential, at: date) },
+            wallet: container.wallet,
+            onUnauthorized: { [weak self] in await self?.signOut() }
+        )
+    }
+
     func routeDidChange() async {
         guard route == .home else { return }
         await revalidateConsent()
@@ -68,6 +81,8 @@ final class AppCoordinator {
         // `AuthSession` already cleared the session item through its change handler; this covers a session it never held.
         try? container.sessionStore.delete()
         try? container.consentCache.delete()
+        container.passes.clear()
+        container.wallet.removeAll()
         route = .signIn
     }
 
@@ -76,6 +91,11 @@ final class AppCoordinator {
     func publishNewConsentPolicy() async {
         await container.bumpConsentPolicyVersion()
         await revalidateConsent()
+    }
+
+    /// Demo: the club revokes the member's pass, e.g. after a reported lost phone.
+    func revokePass(_ passId: UUID) async {
+        await container.revokePass(passId)
     }
     #endif
 
