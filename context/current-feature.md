@@ -1,18 +1,31 @@
-# Current Feature
+# Current Feature: Member Updates, Push & Deep Links
 
 ## Status
 
 <!-- Not Started|In Progress|Completed -->
 
-Not Started
+In Progress
 
 ## Goals
 
 <!-- Goals & requirements -->
 
+- Updates tab: announcements feed (pinned urgent first, category tags, relative time, unread dots + tab badge) and detail with a "Related event" card + Add to Calendar
+- `Announcement` domain type, `GET /announcements` + offset-based `announcements.json` fixture, `AnnouncementRepository` with an offline file cache (server wins)
+- Push via `xcrun simctl push` with `.apns` fixtures; foreground banners; tap → deep link
+- Notification permission asked only when the member granted the `clubUpdates` consent
+- `poloclub://` URL scheme: `pass`, `schedule`, `updates`, `updates/<id>`; pending link kept through sign-in/consent, dropped on sign-out
+- Sign-out clears the announcement cache, read flags and pending link
+- Unit tests: mock server route, DTO mapping, repository, `DeepLink` parsing, `UpdatesViewModel`, deep-link routing, permission gating
+
 ## Notes
 
 <!-- Any extra notes -->
+
+- Spec: `context/features/member-updates-push-spec.md`
+- No APNs registration (no paid account) — `simctl push` works without it on the simulator
+- Decisions settled (spec § Decisions): `simctl push` only, no device push path; permission right after consent with `clubUpdates`; read flags local in `UserDefaults`; category-coloured SF Symbol header; push fixtures point at existing announcement ids
+- Withdrawing `clubUpdates` is feature 13; guest passes are feature 12
 
 ## History
 
