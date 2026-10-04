@@ -94,3 +94,9 @@ PoloMember gets an Updates tab (pinned urgent notice first, category tags, unrea
 - `UNUserNotificationCenterDelegate` methods must stay on the main actor: `nonisolated async` ones finished off-main and a tap from the background crashed ("Call must be made on main thread"). URL scheme needs a partial `Info.plist` excluded from the synchronized folder
 - Flows checked by hand in the simulator (foreground, background, signed out); the sign-out cache race (feature 10) applies here too — left for `fix/sign-out-cache-race`
 - Details: `context/features/member-updates-push-spec.md`
+
+### 2026-10-05 — Fix: Sign-out Cache Race — Completed
+A refresh still in flight at sign-out can no longer write its cache back: a shared `SessionFence` (PoloData) checks the session generation and saves under one `OSAllocatedUnfairLock`, and `signOut()` ends it before clearing. Applied to `PassRepository` (member name + credential in the Keychain), `EventRepository`, `AnnouncementRepository`. 6 new PoloKit tests (185 total).
+- PoloKit doesn't enable `NonisolatedNonsendingByDefault`, so a repository's `refresh()` resumes off the main actor and its save could land after the main-actor sign-out; cancelling `.task`s can't stop a response already received
+- Race reproduced deterministically (stub held on a `Gate` after signalling it started): red on the old code with "Thandi Mokoena" left in the pass cache, green with the fence
+- Details: `context/features/sign-out-cache-race-spec.md`
