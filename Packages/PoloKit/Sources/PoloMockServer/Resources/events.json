@@ -1,0 +1,124 @@
+[
+  {
+    "id": "E7E1A000-0003-4C5D-8E9F-000000000001",
+    "title": "Members' Quiz Night",
+    "kind": "social",
+    "venue": "Clubhouse",
+    "dayOffset": -1,
+    "startTime": "18:00",
+    "durationMinutes": 120
+  },
+  {
+    "id": "E7E1A000-0003-4C5D-8E9F-000000000002",
+    "title": "Twilight Chukkas",
+    "kind": "match",
+    "venue": "Field 2",
+    "dayOffset": 0,
+    "startTime": "17:30",
+    "durationMinutes": 90,
+    "home": {
+      "name": "Cape Stallions",
+      "jerseyColor": "#1F4E8C"
+    },
+    "away": {
+      "name": "Durban Sharks",
+      "jerseyColor": "#2E7D7A"
+    }
+  },
+  {
+    "id": "E7E1A000-0003-4C5D-8E9F-000000000003",
+    "title": "Pony Club Clinic",
+    "kind": "social",
+    "venue": "Practice Field",
+    "dayOffset": 1,
+    "startTime": "10:00",
+    "durationMinutes": 120
+  },
+  {
+    "id": "E7E1A000-0003-4C5D-8E9F-000000000004",
+    "title": "Chukker Cup Quarter-final",
+    "kind": "match",
+    "venue": "Field 1",
+    "dayOffset": 2,
+    "startTime": "14:00",
+    "durationMinutes": 120,
+    "home": {
+      "name": "Highveld Lions",
+      "jerseyColor": "#C9A45C"
+    },
+    "away": {
+      "name": "Cape Stallions",
+      "jerseyColor": "#1F4E8C"
+    }
+  },
+  {
+    "id": "E7E1A000-0003-4C5D-8E9F-000000000005",
+    "title": "Members' Brunch",
+    "kind": "social",
+    "venue": "Clubhouse",
+    "dayOffset": 3,
+    "startTime": "11:00",
+    "durationMinutes": 150
+  },
+  {
+    "id": "E7E1A000-0003-4C5D-8E9F-000000000006",
+    "title": "Chukker Cup Semi-final",
+    "kind": "match",
+    "venue": "Field 1",
+    "dayOffset": 5,
+    "startTime": "14:00",
+    "durationMinutes": 120,
+    "home": {
+      "name": "Highveld Lions",
+      "jerseyColor": "#C9A45C"
+    },
+    "away": {
+      "name": "Karoo Mavericks",
+      "jerseyColor": "#C2413A"
+    }
+  },
+  {
+    "id": "E7E1A000-0003-4C5D-8E9F-000000000007",
+    "title": "Players' Dinner",
+    "kind": "social",
+    "venue": "Clubhouse",
+    "dayOffset": 5,
+    "startTime": "19:00",
+    "durationMinutes": 180
+  },
+  {
+    "id": "E7E1A000-0003-4C5D-8E9F-000000000008",
+    "title": "Chukker Cup Final",
+    "kind": "match",
+    "venue": "Field 1",
+    "dayOffset": 9,
+    "startTime": "15:00",
+    "durationMinutes": 120,
+    "home": {
+      "name": "Highveld Lions",
+      "jerseyColor": "#C9A45C"
+    },
+    "away": {
+      "name": "Durban Sharks",
+      "jerseyColor": "#2E7D7A"
+    }
+  },
+  {
+    "id": "E7E1A000-0003-4C5D-8E9F-000000000009",
+    "title": "Prize-giving & Cocktails",
+    "kind": "social",
+    "venue": "Pavilion",
+    "dayOffset": 9,
+    "startTime": "18:00",
+    "durationMinutes": 150
+  },
+  {
+    "id": "E7E1A000-0003-4C5D-8E9F-000000000010",
+    "title": "Juniors' Open Day",
+    "kind": "social",
+    "venue": "Field 2",
+    "dayOffset": 16,
+    "startTime": "09:00",
+    "durationMinutes": 240
+  }
+]

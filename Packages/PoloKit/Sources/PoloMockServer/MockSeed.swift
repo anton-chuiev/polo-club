@@ -14,6 +14,8 @@ public struct MockSeed: Sendable {
     public var revokedPassIds: [UUID]
     /// The POPIA consent text members agree to when the server starts.
     public var consentPolicy: ConsentPolicy
+    /// The club schedule, past events included — the server filters them out per request.
+    public var events: [ClubEvent]
 
     public init(
         members: [Member],
@@ -21,7 +23,8 @@ public struct MockSeed: Sendable {
         passes: [Pass],
         guardPins: [String: String],
         revokedPassIds: [UUID] = [],
-        consentPolicy: ConsentPolicy
+        consentPolicy: ConsentPolicy,
+        events: [ClubEvent] = []
     ) {
         self.members = members
         self.phones = phones
@@ -29,29 +32,33 @@ public struct MockSeed: Sendable {
         self.guardPins = guardPins
         self.revokedPassIds = revokedPassIds
         self.consentPolicy = consentPolicy
+        self.events = events
     }
 
     public static let demo: MockSeed = {
         do {
-            return try loadFixtures()
+            // Event dates are relative to the day the demo starts, so there are always upcoming events.
+            return try loadFixtures(today: Date())
         } catch {
             // The fixtures ship inside this module; failing to read them is a build defect, not a runtime state.
             preconditionFailure("Mock server fixtures are missing or malformed: \(error)")
         }
     }()
 
-    private static func loadFixtures() throws -> MockSeed {
+    static func loadFixtures(today: Date) throws -> MockSeed {
         let members = try fixture([MemberFixture].self, named: "members")
         let passes = try fixture([PassFixture].self, named: "passes")
         let guards = try fixture([GuardFixture].self, named: "guards")
         let consentPolicy = try fixture(ConsentPolicyDTO.self, named: "consent-policy")
+        let events = try fixture([EventFixture].self, named: "events")
         return try MockSeed(
             members: members.map { try $0.member.toDomain() },
             phones: Dictionary(uniqueKeysWithValues: members.map { ($0.phone, $0.member.id) }),
             passes: passes.map(\.pass),
             guardPins: Dictionary(uniqueKeysWithValues: guards.map { ($0.gateId, $0.pin) }),
             revokedPassIds: passes.filter { $0.revoked == true }.map(\.id),
-            consentPolicy: try consentPolicy.toDomain()
+            consentPolicy: try consentPolicy.toDomain(),
+            events: try events.map { try $0.event(relativeTo: today) }
         )
     }
 
@@ -83,4 +90,31 @@ private struct PassFixture: Decodable {
 private struct GuardFixture: Decodable {
     let gateId: String
     let pin: String
+}
+
+/// An event placed relative to the day the demo starts: `dayOffset` days from today, at `startTime` club time.
+private struct EventFixture: Decodable {
+    let id: UUID
+    let title: String
+    let kind: String
+    let venue: String
+    let dayOffset: Int
+    /// `HH:mm`, club time.
+    let startTime: String
+    let durationMinutes: Int
+    let home: ClubEventDTO.TeamDTO?
+    let away: ClubEventDTO.TeamDTO?
+
+    func event(relativeTo today: Date) throws -> ClubEvent {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = ClubEvent.clubTimeZone
+        let time = startTime.split(separator: ":").compactMap { Int($0) }
+        guard time.count == 2,
+              let day = calendar.date(byAdding: .day, value: dayOffset, to: calendar.startOfDay(for: today)),
+              let start = calendar.date(bySettingHour: time[0], minute: time[1], second: 0, of: day)
+        else { throw CocoaError(.coderInvalidValue) }
+        let end = start.addingTimeInterval(TimeInterval(durationMinutes * 60))
+        return try ClubEventDTO(id: id, title: title, kind: kind, venue: venue, start: start, end: end, home: home, away: away)
+            .toDomain()
+    }
 }

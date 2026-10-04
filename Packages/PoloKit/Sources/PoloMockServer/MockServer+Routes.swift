@@ -50,6 +50,7 @@ extension MockServer {
         case ("POST", "/auth/refresh"): refresh(request)
         case ("GET", "/members/me"): withMember(request) { me(memberId: $0) }
         case ("POST", "/passes/credential"): withMember(request) { credential(request, memberId: $0) }
+        case ("GET", "/events"): withMember(request) { _ in upcomingEvents() }
         case ("GET", "/consent/policy"): .encoding(ConsentPolicyDTO(consentPolicy))
         case ("GET", "/members/me/consent"): withMember(request) { consent(memberId: $0) }
         case ("PUT", "/members/me/consent"): withMember(request) { acceptConsent(request, memberId: $0) }
@@ -126,6 +127,15 @@ extension MockServer {
             return .error(status: 500, code: "issue_failed", message: "The credential couldn't be issued.")
         }
         return .encoding(CredentialDTO(credential))
+    }
+
+    // MARK: - Schedule
+
+    /// Events that haven't ended yet, soonest first.
+    private func upcomingEvents() -> MockResponse {
+        let now = now()
+        let upcoming = events.filter { $0.end > now }.sorted { $0.start < $1.start }
+        return .encoding(upcoming.map(ClubEventDTO.init))
     }
 
     // MARK: - Consent
