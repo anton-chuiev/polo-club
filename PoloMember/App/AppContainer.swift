@@ -8,6 +8,8 @@ final class AppContainer {
     let api: any APIClient
     let auth: AuthSession
     let consent: ConsentRepository
+    let passes: PassRepository
+    let wallet: any WalletService
     let sessionStore: any SecureValueStore<MemberSession>
     /// The last consent the member agreed to — lets the app open offline after a restart.
     let consentCache: any SecureValueStore<ConsentRecord>
@@ -35,11 +37,21 @@ final class AppContainer {
         self.api = api
         consent = ConsentRepository(api: api)
         consentCache = KeychainValueStore<ConsentRecord>(service: service, account: "consent")
+        passes = PassRepository(
+            api: api,
+            deviceKeyStore: KeychainValueStore<Data>(service: service, account: "device-key"),
+            cache: KeychainValueStore<PassRepository.CacheEntry>(service: service, account: "pass")
+        )
+        wallet = MockWalletService()
     }
 
     #if DEBUG
     func bumpConsentPolicyVersion() async {
         await server.bumpConsentPolicyVersion()
+    }
+
+    func revokePass(_ passId: UUID) async {
+        await server.revoke(passId: passId)
     }
     #endif
 

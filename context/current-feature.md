@@ -1,18 +1,31 @@
-# Current Feature
+# Current Feature: Member Pass & Wallet
 
 ## Status
 
 <!-- Not Started|In Progress|Completed -->
 
-Not Started
+In Progress
 
 ## Goals
 
 <!-- Goals & requirements -->
 
+- Pass card (name, tier, validity, status) with a QR that rotates every 30 s via `PassPresenter`, plus a countdown ring
+- Works offline: device key + credential cached in the Keychain; refresh on appear when online, offline keeps the cache, 404 → "no active pass"
+- `PassRepository` in PoloData (device key, `/passes/credential`, cache); public way to read the `Pass` from a credential after an issuer-signature check
+- Carry-over: `/passes/credential` skips revoked passes (James' seed)
+- "Add to Apple Wallet" via `PKAddPassButton` behind a mocked `WalletService`
+- Tests: mock server credential route, `PassRepository`, credential reading, `PassViewModel` (time injected)
+
 ## Notes
 
 <!-- Any extra notes -->
+
+- Spec: `context/features/member-pass-wallet-spec.md` (decisions settled)
+- Secure Enclave can't hold the device key (P-256 only; tokens are Ed25519) → Keychain `ThisDeviceOnly`
+- Real Wallet passes need a Pass Type ID certificate (paid account) → mocked: fake success, "Added to Wallet" flag per pass in `UserDefaults`
+- Home → `TabView` (Pass tab); "Demo" text button → `ellipsis.circle` "More" menu (Sign out + DEBUG Demo section with "Revoke my pass")
+- Sign-out deletes device key, credential and cached member too; brightness boost on the pass screen
 
 ## History
 
