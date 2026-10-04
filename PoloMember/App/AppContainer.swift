@@ -11,6 +11,8 @@ final class AppContainer {
     let passes: PassRepository
     let events: EventRepository
     let announcements: AnnouncementRepository
+    /// Ended on sign-out, so a refresh still in flight can't write the old session's data back into a cache.
+    let sessionFence: SessionFence
     let readAnnouncements = AnnouncementReadStore()
     let notificationPermission = NotificationPermission(authorizer: SystemNotificationAuthorizer())
     let wallet: any WalletService
@@ -35,22 +37,28 @@ final class AppContainer {
         // A literal URL: it can't fail to parse.
         let baseURL = URL(string: "https://api.poloclub.test")!
         let api = HTTPAPIClient(session: server.makeSession(), baseURL: baseURL, auth: auth)
+        let sessionFence = SessionFence()
 
         self.sessionStore = sessionStore
         self.restoredSession = restoredSession
         self.auth = auth
         self.api = api
+        self.sessionFence = sessionFence
         consent = ConsentRepository(api: api)
         consentCache = KeychainValueStore<ConsentRecord>(service: service, account: "consent")
         passes = PassRepository(
             api: api,
             deviceKeyStore: KeychainValueStore<Data>(service: service, account: "device-key"),
-            cache: KeychainValueStore<PassRepository.CacheEntry>(service: service, account: "pass")
+            cache: KeychainValueStore<PassRepository.CacheEntry>(service: service, account: "pass"),
+            fence: sessionFence
         )
         // Neither is personal data, so plain files rather than the Keychain.
-        events = EventRepository(api: api, cache: FileValueStore<[ClubEvent]>.applicationSupport(named: "events.json"))
+        events = EventRepository(
+            api: api, cache: FileValueStore<[ClubEvent]>.applicationSupport(named: "events.json"), fence: sessionFence
+        )
         announcements = AnnouncementRepository(
-            api: api, cache: FileValueStore<[Announcement]>.applicationSupport(named: "announcements.json")
+            api: api, cache: FileValueStore<[Announcement]>.applicationSupport(named: "announcements.json"),
+            fence: sessionFence
         )
         wallet = MockWalletService()
         calendar = EventKitCalendarService()

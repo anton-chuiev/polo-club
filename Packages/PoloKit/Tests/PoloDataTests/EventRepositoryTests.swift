@@ -14,6 +14,7 @@ final class EventRepositoryTests {
     """##
 
     let directory = FileManager.default.temporaryDirectory.appending(path: "EventRepositoryTests-\(UUID().uuidString)")
+    let fence = SessionFence()
     let cache: FileValueStore<[ClubEvent]>
 
     init() {
@@ -25,7 +26,7 @@ final class EventRepositoryTests {
     }
 
     func makeRepository(_ respond: @escaping @Sendable (MockRequest) async throws -> MockResponse) -> EventRepository {
-        EventRepository(api: StubbedClient(respond: respond).client, cache: cache)
+        EventRepository(api: StubbedClient(respond: respond).client, cache: cache, fence: fence)
     }
 
     @Test("A refresh returns the schedule and caches it for offline")
@@ -83,6 +84,26 @@ final class EventRepositoryTests {
     @Test("Nothing cached yet reads as nil")
     func emptyCache() {
         let repository = makeRepository { _ in MockResponse(status: 500, json: "{}") }
+
+        #expect(repository.cachedEvents() == nil)
+    }
+
+    @Test("A refresh still in flight at sign-out doesn't write the schedule back")
+    func signOutDuringRefresh() async throws {
+        let started = Gate()
+        let release = Gate()
+        let repository = makeRepository { _ in
+            await started.open()
+            await release.wait()
+            return MockResponse(status: 200, json: Self.brunchJSON)
+        }
+        let refresh = Task { try await repository.refresh() }
+        await started.wait()
+
+        fence.endSession()
+        repository.clear()
+        await release.open()
+        _ = try await refresh.value
 
         #expect(repository.cachedEvents() == nil)
     }
