@@ -55,6 +55,11 @@ public enum PoloAPI {
         Endpoint(method: .get, path: "/events", requiresAuth: true, dto: [ClubEventDTO].self) { try $0.map { try $0.toDomain() } }
     }
 
+    /// The club's announcements, newest first.
+    public static var announcements: Endpoint<[Announcement]> {
+        Endpoint(method: .get, path: "/announcements", requiresAuth: true, dto: [AnnouncementDTO].self) { try $0.map { try $0.toDomain() } }
+    }
+
     // MARK: - Consent
 
     /// Public: the policy text isn't personal data.
