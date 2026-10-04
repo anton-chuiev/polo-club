@@ -50,7 +50,10 @@ struct AnnouncementCardView: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// One formatter for every card: creating it per render is wasteful.
+    private static let ageFormatter = RelativeDateTimeFormatter()
+
     private var age: String {
-        RelativeDateTimeFormatter().localizedString(for: announcement.publishedAt, relativeTo: now)
+        Self.ageFormatter.localizedString(for: announcement.publishedAt, relativeTo: now)
     }
 }
