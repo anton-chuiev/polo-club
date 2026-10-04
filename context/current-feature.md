@@ -87,3 +87,10 @@ PoloMember gets a Schedule tab: upcoming matches and social events grouped by cl
 - Non-personal cache goes to a JSON file (`ValueStore`), not the Keychain or SwiftData; ended events are filtered when read, so a stale offline cache never shows them
 - Found: sign-out during a refresh can re-write a cache — harmless for the schedule, but `PassRepository` has the same race with personal data (follow-up fix). Flow checked by hand in the simulator
 - Details: `context/features/member-schedule-spec.md`
+
+### 2026-10-05 — Member Updates, Push & Deep Links — Completed
+PoloMember gets an Updates tab (pinned urgent notice first, category tags, unread dots + tab badge, detail with the related event and Add to Calendar, cached offline), push via `xcrun simctl push` with `.apns` fixtures in `Tools/push/`, and `poloclub://` deep links from URLs and notification taps. PoloKit: `Announcement`, `GET /announcements` with a minutes-ago `announcements.json`, `AnnouncementRepository`. 14 new PoloKit tests (179 total) + 30 PoloMember test functions.
+- Notification permission is asked only with the `clubUpdates` consent; no APNs registration. `HomeRouter` holds the tab, the Updates stack and a link that arrives before Home (signed out, consent, cold start) — dropped on sign-out
+- `UNUserNotificationCenterDelegate` methods must stay on the main actor: `nonisolated async` ones finished off-main and a tap from the background crashed ("Call must be made on main thread"). URL scheme needs a partial `Info.plist` excluded from the synchronized folder
+- Flows checked by hand in the simulator (foreground, background, signed out); the sign-out cache race (feature 10) applies here too — left for `fix/sign-out-cache-race`
+- Details: `context/features/member-updates-push-spec.md`

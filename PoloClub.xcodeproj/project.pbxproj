@@ -52,6 +52,16 @@
 		F9A5FA8E3070F44200FFA445 /* PoloKit */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = PoloKit; path = Packages/PoloKit; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		F9A5FB013070F99900FFA445 /* Exceptions for "PoloMember" folder in "PoloMember" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = F9A5FA663070F2F100FFA445 /* PoloMember */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		F9A5FA3D3070F2BC00FFA445 /* PoloGuard */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
@@ -70,6 +80,9 @@
 		};
 		F9A5FA683070F2F200FFA445 /* PoloMember */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				F9A5FB013070F99900FFA445 /* Exceptions for "PoloMember" folder in "PoloMember" target */,
+			);
 			path = PoloMember;
 			sourceTree = "<group>";
 		};
@@ -800,6 +813,7 @@
 				DEVELOPMENT_TEAM = 49J3D9U866;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = PoloMember/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -836,6 +850,7 @@
 				DEVELOPMENT_TEAM = 49J3D9U866;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = PoloMember/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

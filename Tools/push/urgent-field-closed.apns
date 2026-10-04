@@ -1,0 +1,11 @@
+{
+  "Simulator Target Bundle": "com.antonchuiev.poloclub.polomember",
+  "aps": {
+    "alert": {
+      "title": "Urgent: Field 2 closed",
+      "body": "Field 2 is waterlogged and closed until tomorrow morning."
+    },
+    "sound": "default"
+  },
+  "deepLink": "poloclub://updates/A77E0000-0011-4C5D-8E9F-000000000001"
+}

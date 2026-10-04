@@ -14,7 +14,11 @@ final class AppCoordinator {
     }
 
     private(set) var route: Route
+    /// Tab selection and the Updates stack; holds a deep link until Home is on screen.
+    let router = HomeRouter()
     private let container: AppContainer
+    /// One per signed-in session: notifications refresh it and the tab badge reads it.
+    @ObservationIgnored private var updates: UpdatesViewModel?
 
     init(container: AppContainer) {
         self.container = container
@@ -81,9 +85,43 @@ final class AppCoordinator {
         )
     }
 
+    /// The Updates feed for this session, created on first use.
+    func updatesViewModel() -> UpdatesViewModel {
+        if let updates { return updates }
+        let announcements = container.announcements
+        let events = container.events
+        let viewModel = UpdatesViewModel(
+            cached: announcements.cachedAnnouncements(),
+            refresh: { () throws(APIError) in try await announcements.refresh() },
+            cachedEvents: { events.cachedEvents() },
+            readStore: container.readAnnouncements,
+            calendarService: container.calendar,
+            onUnauthorized: { [weak self] in await self?.signOut() }
+        )
+        updates = viewModel
+        return viewModel
+    }
+
     func routeDidChange() async {
-        guard route == .home else { return }
+        guard route == .home else {
+            router.homeDidDisappear()
+            return
+        }
+        router.homeDidAppear()
+        await container.notificationPermission.requestIfConsented(try? container.consentCache.load())
         await revalidateConsent()
+    }
+
+    /// A `poloclub://` URL or a notification tap. Before Home is on screen the link waits in the router.
+    func handle(_ link: DeepLink) {
+        router.handle(link)
+    }
+
+    /// A notification arrived while the app is open: fetch the announcement it's likely about.
+    /// Not awaited, so the banner isn't held up by the request.
+    func notificationArrived() {
+        guard route == .home, let updates else { return }
+        Task { await updates.refresh() }
     }
 
     func signOut() async {
@@ -95,6 +133,10 @@ final class AppCoordinator {
         container.wallet.removeAll()
         container.events.clear()
         container.calendar.removeAll()
+        container.announcements.clear()
+        container.readAnnouncements.removeAll()
+        updates = nil
+        router.reset()
         route = .signIn
     }
 

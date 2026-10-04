@@ -9,11 +9,12 @@ import SwiftUI
 
 @main
 struct PoloMemberApp: App {
-    @State private var coordinator = AppCoordinator(container: AppContainer())
+    /// Owns the coordinator: notification taps arrive through the delegate.
+    @UIApplicationDelegateAdaptor private var appDelegate: AppDelegate
 
     var body: some Scene {
         WindowGroup {
-            ContentView(coordinator: coordinator)
+            ContentView(coordinator: appDelegate.coordinator)
         }
     }
 }

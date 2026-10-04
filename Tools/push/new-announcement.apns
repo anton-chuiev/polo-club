@@ -1,0 +1,11 @@
+{
+  "Simulator Target Bundle": "com.antonchuiev.poloclub.polomember",
+  "aps": {
+    "alert": {
+      "title": "Chukker Cup semi-final line-ups",
+      "body": "The semi-final line-ups are in. Tap to read."
+    },
+    "sound": "default"
+  },
+  "deepLink": "poloclub://updates/A77E0000-0011-4C5D-8E9F-000000000002"
+}

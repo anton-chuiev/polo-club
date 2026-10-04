@@ -16,6 +16,8 @@ public struct MockSeed: Sendable {
     public var consentPolicy: ConsentPolicy
     /// The club schedule, past events included — the server filters them out per request.
     public var events: [ClubEvent]
+    /// The Updates feed, in any order — the server sorts it per request.
+    public var announcements: [Announcement]
 
     public init(
         members: [Member],
@@ -24,7 +26,8 @@ public struct MockSeed: Sendable {
         guardPins: [String: String],
         revokedPassIds: [UUID] = [],
         consentPolicy: ConsentPolicy,
-        events: [ClubEvent] = []
+        events: [ClubEvent] = [],
+        announcements: [Announcement] = []
     ) {
         self.members = members
         self.phones = phones
@@ -33,11 +36,13 @@ public struct MockSeed: Sendable {
         self.revokedPassIds = revokedPassIds
         self.consentPolicy = consentPolicy
         self.events = events
+        self.announcements = announcements
     }
 
     public static let demo: MockSeed = {
         do {
-            // Event dates are relative to the day the demo starts, so there are always upcoming events.
+            // Event dates are relative to the day the demo starts, so there are always upcoming events;
+            // announcement dates likewise, so the feed always reads "35 min ago", "3 h ago", …
             return try loadFixtures(today: Date())
         } catch {
             // The fixtures ship inside this module; failing to read them is a build defect, not a runtime state.
@@ -51,6 +56,7 @@ public struct MockSeed: Sendable {
         let guards = try fixture([GuardFixture].self, named: "guards")
         let consentPolicy = try fixture(ConsentPolicyDTO.self, named: "consent-policy")
         let events = try fixture([EventFixture].self, named: "events")
+        let announcements = try fixture([AnnouncementFixture].self, named: "announcements")
         return try MockSeed(
             members: members.map { try $0.member.toDomain() },
             phones: Dictionary(uniqueKeysWithValues: members.map { ($0.phone, $0.member.id) }),
@@ -58,7 +64,8 @@ public struct MockSeed: Sendable {
             guardPins: Dictionary(uniqueKeysWithValues: guards.map { ($0.gateId, $0.pin) }),
             revokedPassIds: passes.filter { $0.revoked == true }.map(\.id),
             consentPolicy: try consentPolicy.toDomain(),
-            events: try events.map { try $0.event(relativeTo: today) }
+            events: try events.map { try $0.event(relativeTo: today) },
+            announcements: try announcements.map { try $0.announcement(relativeTo: today) }
         )
     }
 
@@ -116,5 +123,24 @@ private struct EventFixture: Decodable {
         let end = start.addingTimeInterval(TimeInterval(durationMinutes * 60))
         return try ClubEventDTO(id: id, title: title, kind: kind, venue: venue, start: start, end: end, home: home, away: away)
             .toDomain()
+    }
+}
+
+/// An announcement published `minutesAgo` minutes before the demo starts.
+private struct AnnouncementFixture: Decodable {
+    let id: UUID
+    let title: String
+    let body: String
+    let category: String
+    let minutesAgo: Int
+    let pinned: Bool
+    let relatedEventId: UUID?
+
+    func announcement(relativeTo now: Date) throws -> Announcement {
+        let publishedAt = now.addingTimeInterval(-TimeInterval(minutesAgo * 60))
+        return try AnnouncementDTO(
+            id: id, title: title, body: body, category: category,
+            publishedAt: publishedAt, pinned: pinned, relatedEventId: relatedEventId
+        ).toDomain()
     }
 }

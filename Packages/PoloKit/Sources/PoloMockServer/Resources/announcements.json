@@ -1,0 +1,52 @@
+[
+  {
+    "id": "A77E0000-0011-4C5D-8E9F-000000000001",
+    "title": "Urgent: Field 2 closed due to rain",
+    "body": "Field 2 is waterlogged after last night's rain and is closed until the groundsmen have checked it again tomorrow morning. Practice chukkas booked on Field 2 are cancelled; please don't ride or drive on the field. Field 1 and the practice field stay open.",
+    "category": "urgent",
+    "minutesAgo": 35,
+    "pinned": true
+  },
+  {
+    "id": "A77E0000-0011-4C5D-8E9F-000000000002",
+    "title": "Chukker Cup semi-final line-ups announced",
+    "body": "The semi-final line-ups are in. Highveld Lions meet Cape Stallions on Field 1. Gates open an hour before the throw-in, and the members' stand will be reserved for members and their sponsored guests. Remember to bring your pass — it works at the gate even without signal.",
+    "category": "match",
+    "minutesAgo": 180,
+    "pinned": false,
+    "relatedEventId": "E7E1A000-0003-4C5D-8E9F-000000000006"
+  },
+  {
+    "id": "A77E0000-0011-4C5D-8E9F-000000000003",
+    "title": "New brunch menu at the Clubhouse",
+    "body": "Our chef has put together a new spring menu for the members' brunch: shakshuka, fresh roosterkoek with apricot jam and the return of the famous bobotie pies. Tables are first come, first served; families welcome.",
+    "category": "members",
+    "minutesAgo": 1500,
+    "pinned": false,
+    "relatedEventId": "E7E1A000-0003-4C5D-8E9F-000000000005"
+  },
+  {
+    "id": "A77E0000-0011-4C5D-8E9F-000000000004",
+    "title": "Stable block B repainting",
+    "body": "Stable block B is being repainted this week between 07:00 and 15:00. Horses stabled in block B have been moved to block D for the duration; grooms have been briefed. Please keep to the marked paths around the yard.",
+    "category": "facilities",
+    "minutesAgo": 2900,
+    "pinned": false
+  },
+  {
+    "id": "A77E0000-0011-4C5D-8E9F-000000000005",
+    "title": "Guest passes now in the app",
+    "body": "From this season, guest passes are issued in the app instead of at the club office. Each full member can sponsor up to four guests a month; your guest gets a pass that is valid on the visit date only.",
+    "category": "members",
+    "minutesAgo": 7200,
+    "pinned": false
+  },
+  {
+    "id": "A77E0000-0011-4C5D-8E9F-000000000006",
+    "title": "Quarter-final results",
+    "body": "A thrilling weekend of polo: Highveld Lions beat Karoo Riders 9–7 and Cape Stallions came back from three goals down to win 8–7 in extra time. Thank you to everyone who came out to support.",
+    "category": "match",
+    "minutesAgo": 11000,
+    "pinned": false
+  }
+]

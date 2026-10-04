@@ -51,6 +51,7 @@ extension MockServer {
         case ("GET", "/members/me"): withMember(request) { me(memberId: $0) }
         case ("POST", "/passes/credential"): withMember(request) { credential(request, memberId: $0) }
         case ("GET", "/events"): withMember(request) { _ in upcomingEvents() }
+        case ("GET", "/announcements"): withMember(request) { _ in latestAnnouncements() }
         case ("GET", "/consent/policy"): .encoding(ConsentPolicyDTO(consentPolicy))
         case ("GET", "/members/me/consent"): withMember(request) { consent(memberId: $0) }
         case ("PUT", "/members/me/consent"): withMember(request) { acceptConsent(request, memberId: $0) }
@@ -136,6 +137,13 @@ extension MockServer {
         let now = now()
         let upcoming = events.filter { $0.end > now }.sorted { $0.start < $1.start }
         return .encoding(upcoming.map(ClubEventDTO.init))
+    }
+
+    // MARK: - Updates
+
+    /// The feed, newest first. Pinning is the app's concern: the server only orders by date.
+    private func latestAnnouncements() -> MockResponse {
+        .encoding(announcements.sorted { $0.publishedAt > $1.publishedAt }.map(AnnouncementDTO.init))
     }
 
     // MARK: - Consent

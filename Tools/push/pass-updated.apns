@@ -1,0 +1,11 @@
+{
+  "Simulator Target Bundle": "com.antonchuiev.poloclub.polomember",
+  "aps": {
+    "alert": {
+      "title": "Your pass was updated",
+      "body": "Open the app to refresh your pass before you arrive."
+    },
+    "sound": "default"
+  },
+  "deepLink": "poloclub://pass"
+}

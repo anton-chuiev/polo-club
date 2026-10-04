@@ -22,12 +22,18 @@ struct ContentView: View {
                 MainTabView(
                     passViewModel: coordinator.makePassViewModel(),
                     scheduleViewModel: coordinator.makeScheduleViewModel(),
+                    updatesViewModel: coordinator.updatesViewModel(),
+                    router: coordinator.router,
                     actions: menuActions
                 )
             }
         }
         .task(id: coordinator.route) {
             await coordinator.routeDidChange()
+        }
+        .onOpenURL { url in
+            guard let link = DeepLink(url: url) else { return }
+            coordinator.handle(link)
         }
     }
 

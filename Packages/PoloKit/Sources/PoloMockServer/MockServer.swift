@@ -34,6 +34,7 @@ public actor MockServer {
     /// Each member's latest agreement. DEMO: in memory only, so it's forgotten on relaunch.
     var consents: [UUID: ConsentRecord] = [:]
     let events: [ClubEvent]
+    let announcements: [Announcement]
 
     /// - Parameters:
     ///   - latency: simulated round-trip time; keep `.zero` in tests.
@@ -54,6 +55,7 @@ public actor MockServer {
         guardPins = seed.guardPins
         consentPolicy = seed.consentPolicy
         events = seed.events
+        announcements = seed.announcements
         for passId in seed.revokedPassIds {
             revocationCursor += 1
             revocations.append((revocationCursor, passId))

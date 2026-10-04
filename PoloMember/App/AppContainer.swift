@@ -10,6 +10,9 @@ final class AppContainer {
     let consent: ConsentRepository
     let passes: PassRepository
     let events: EventRepository
+    let announcements: AnnouncementRepository
+    let readAnnouncements = AnnouncementReadStore()
+    let notificationPermission = NotificationPermission(authorizer: SystemNotificationAuthorizer())
     let wallet: any WalletService
     let calendar: any CalendarService
     let sessionStore: any SecureValueStore<MemberSession>
@@ -44,8 +47,11 @@ final class AppContainer {
             deviceKeyStore: KeychainValueStore<Data>(service: service, account: "device-key"),
             cache: KeychainValueStore<PassRepository.CacheEntry>(service: service, account: "pass")
         )
-        // Not personal data, so a plain file rather than the Keychain.
+        // Neither is personal data, so plain files rather than the Keychain.
         events = EventRepository(api: api, cache: FileValueStore<[ClubEvent]>.applicationSupport(named: "events.json"))
+        announcements = AnnouncementRepository(
+            api: api, cache: FileValueStore<[Announcement]>.applicationSupport(named: "announcements.json")
+        )
         wallet = MockWalletService()
         calendar = EventKitCalendarService()
     }

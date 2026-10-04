@@ -1,0 +1,11 @@
+{
+  "Simulator Target Bundle": "com.antonchuiev.poloclub.polomember",
+  "aps": {
+    "alert": {
+      "title": "Twilight Chukkas today",
+      "body": "Throw-in at 17:30 on Field 2. See the schedule."
+    },
+    "sound": "default"
+  },
+  "deepLink": "poloclub://schedule"
+}
