@@ -71,6 +71,16 @@ final class AppCoordinator {
         )
     }
 
+    func makeScheduleViewModel() -> ScheduleViewModel {
+        let events = container.events
+        return ScheduleViewModel(
+            cached: events.cachedEvents(),
+            refresh: { () throws(APIError) in try await events.refresh() },
+            calendarService: container.calendar,
+            onUnauthorized: { [weak self] in await self?.signOut() }
+        )
+    }
+
     func routeDidChange() async {
         guard route == .home else { return }
         await revalidateConsent()
@@ -83,6 +93,8 @@ final class AppCoordinator {
         try? container.consentCache.delete()
         container.passes.clear()
         container.wallet.removeAll()
+        container.events.clear()
+        container.calendar.removeAll()
         route = .signIn
     }
 
