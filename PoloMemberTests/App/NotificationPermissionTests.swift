@@ -20,12 +20,28 @@ struct NotificationPermissionTests {
 
     @Test("Without club updates, or without a consent, nobody is asked", arguments: [
         Set<ConsentPurpose>?.some([.accessControl]),
-        .some([.accessControl, .vehiclePlates, .photo]),
         nil,
     ])
     func neverAsksWithoutClubUpdates(_ purposes: Set<ConsentPurpose>?) async {
         await NotificationPermission(authorizer: authorizer).requestIfConsented(purposes.map(consent))
 
         #expect(authorizer.requestCount == 0)
+    }
+
+    @Test("Withdrawing club updates, or signing out, removes delivered club notifications", arguments: [
+        Set<ConsentPurpose>?.some([.accessControl]),
+        nil,
+    ])
+    func removesDeliveredWithoutClubUpdates(_ purposes: Set<ConsentPurpose>?) {
+        NotificationPermission(authorizer: authorizer).consentDidChange(purposes.map(consent))
+
+        #expect(authorizer.removeDeliveredCount == 1)
+    }
+
+    @Test("A consent that keeps club updates leaves delivered notifications alone")
+    func keepsDeliveredWithClubUpdates() {
+        NotificationPermission(authorizer: authorizer).consentDidChange(consent([.accessControl, .clubUpdates]))
+
+        #expect(authorizer.removeDeliveredCount == 0)
     }
 }

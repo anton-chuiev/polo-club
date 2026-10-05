@@ -87,14 +87,16 @@ struct HomeRouterTests {
         #expect(router.updatesPath.isEmpty)
     }
 
-    @Test("Sign-out returns to the Pass tab with the Updates stack emptied")
+    @Test("Sign-out returns to the Pass tab with the Updates stack emptied and Privacy closed")
     func resetNavigation() {
         let router = shownRouter()
         router.handle(.announcement(id))
+        router.isPrivacyPresented = true
 
         router.reset()
 
         #expect(router.selectedTab == .pass)
         #expect(router.updatesPath.isEmpty)
+        #expect(!router.isPrivacyPresented)
     }
 }

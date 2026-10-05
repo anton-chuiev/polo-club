@@ -98,6 +98,32 @@ final class AppCoordinator {
         )
     }
 
+    func makePrivacyViewModel() -> PrivacyViewModel {
+        let consent = container.consent
+        let account = container.account
+        let dataExport = container.dataExport
+        let cached = try? container.consentCache.load()
+        return PrivacyViewModel(
+            // DEMO: the in-memory server forgets consents on relaunch, so the cached one stands in for a missing record.
+            load: { () throws(APIError) in (try await consent.policy(), try await consent.record() ?? cached) },
+            accept: { purposes, version throws(APIError) in try await consent.accept(purposes, version: version) },
+            exportData: { () throws(APIError) in try await account.exportData() },
+            writeExport: { try dataExport.write($0, exportedAt: Date()) },
+            removeExport: { dataExport.removeAll() },
+            deleteAccount: { () throws(APIError) in try await account.deleteAccount() },
+            onConsentChanged: { [weak self] record in await self?.consentDidChange(record) },
+            onAccessWithdrawn: { [weak self] in self?.accessDidWithdraw() },
+            onAccountDeleted: { [weak self] in await self?.signOut() },
+            onPolicyChanged: { [weak self] in self?.privacyFoundNewPolicy() },
+            onUnauthorized: { [weak self] in await self?.signOut() }
+        )
+    }
+
+    /// Foreground banners follow the `clubUpdates` consent; iOS shows background ones on its own.
+    var allowsClubNotifications: Bool {
+        NotificationPermission.allowsClubUpdates(try? container.consentCache.load())
+    }
+
     /// The Updates feed for this session, created on first use.
     func updatesViewModel() -> UpdatesViewModel {
         if let updates { return updates }
@@ -151,6 +177,9 @@ final class AppCoordinator {
         container.calendar.removeAll()
         container.announcements.clear()
         container.readAnnouncements.removeAll()
+        container.dataExport.removeAll()
+        // The previous member's club news stays off the lock screen.
+        container.notificationPermission.consentDidChange(nil)
         updates = nil
         router.reset()
         route = .signIn
@@ -181,6 +210,33 @@ final class AppCoordinator {
         // Best effort: without the cache the next launch just checks consent with the server again.
         try? container.consentCache.save(record)
         route = .home
+    }
+
+    /// Granting `clubUpdates` asks for the notification permission; withdrawing it clears delivered club news.
+    private func consentDidChange(_ record: ConsentRecord) async {
+        try? container.consentCache.save(record)
+        container.notificationPermission.consentDidChange(record)
+        await container.notificationPermission.requestIfConsented(record)
+    }
+
+    /// The server has revoked the pass and upcoming guest passes; the device forgets them and the member is back at
+    /// the consent screen, where they can agree again or sign out.
+    private func accessDidWithdraw() {
+        // First, as on sign-out: a refresh in flight can't write the revoked pass or guests back.
+        container.sessionFence.endSession()
+        // No accepted consent remains, so the next launch opens the consent screen too.
+        try? container.consentCache.delete()
+        container.passes.clear()
+        container.sponsorships.clear()
+        container.wallet.removeAll()
+        router.isPrivacyPresented = false
+        route = .consent
+    }
+
+    /// The privacy screen met a newer policy (or no current record): the member reviews it on the consent screen.
+    private func privacyFoundNewPolicy() {
+        router.isPrivacyPresented = false
+        route = .consent
     }
 
     /// Offline or a server error keeps the cached consent; it's checked again on the next launch.

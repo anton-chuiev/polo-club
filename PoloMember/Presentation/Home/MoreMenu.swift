@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// The standard iOS "more" menu: sign-out for everyone, plus a Demo section in DEBUG builds.
+/// The standard iOS "more" menu: privacy and sign-out for everyone, plus a Demo section in DEBUG builds.
 /// A system `ellipsis.circle` reads as a menu at a glance, unlike the custom symbol dropped in feature 7.
 struct MoreMenu: View {
+    let onPrivacy: () -> Void
     let onSignOut: () async -> Void
     /// Empty in release builds.
     var demoItems: [DemoItem] = []
@@ -19,6 +20,7 @@ struct MoreMenu: View {
 
     var body: some View {
         Menu {
+            Button("Privacy", systemImage: "hand.raised", action: onPrivacy)
             Button("Sign out", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
                 isConfirmingSignOut = true
             }

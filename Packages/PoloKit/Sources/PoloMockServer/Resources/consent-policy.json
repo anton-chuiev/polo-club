@@ -1,23 +1,11 @@
 {
-  "version": 1,
+  "version": 2,
   "items": [
     {
       "purpose": "accessControl",
       "title": "Club access",
       "summary": "Your name, membership tier and phone number are used to issue your digital pass. Each gate scan of your pass is logged with the time and gate. Needed to let you into the club.",
       "required": true
-    },
-    {
-      "purpose": "vehiclePlates",
-      "title": "Vehicle plates",
-      "summary": "Your number plates let guards match your car at the gate. You can add them in your profile.",
-      "required": false
-    },
-    {
-      "purpose": "photo",
-      "title": "Profile photo",
-      "summary": "A photo on your pass helps guards confirm it's you.",
-      "required": false
     },
     {
       "purpose": "clubUpdates",

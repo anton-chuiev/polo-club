@@ -101,15 +101,29 @@ public enum PoloAPI {
 
     /// 404 when the member hasn't agreed to anything yet.
     public static var myConsent: Endpoint<ConsentRecord> {
-        Endpoint(method: .get, path: "/members/me/consent", requiresAuth: true, dto: ConsentRecordDTO.self) { try $0.toDomain() }
+        Endpoint(method: .get, path: "/members/me/consent", requiresAuth: true, dto: ConsentRecordDTO.self) { $0.toDomain() }
     }
 
+    /// Records the member's choice for `version`. Without a required purpose it's a withdrawal: the server revokes
+    /// the member's pass and upcoming guest passes. 409 when `version` is no longer current.
     public static func acceptConsent(_ purposes: Set<ConsentPurpose>, version: Int) -> Endpoint<ConsentRecord> {
         Endpoint(
             method: .put, path: "/members/me/consent",
             body: ConsentAcceptRequestDTO(version: version, grantedPurposes: purposes),
             requiresAuth: true, dto: ConsentRecordDTO.self
-        ) { try $0.toDomain() }
+        ) { $0.toDomain() }
+    }
+
+    // MARK: - Account
+
+    /// Everything the club holds about the member, as a JSON document meant for the member — passed through unparsed.
+    public static var dataExport: Endpoint<Data> {
+        Endpoint(method: .get, path: "/members/me/export", requiresAuth: true) { $0 }
+    }
+
+    /// Erases the member's personal data; their tokens stop working.
+    public static var deleteAccount: Endpoint<Void> {
+        Endpoint(method: .delete, path: "/members/me", requiresAuth: true)
     }
 
     // MARK: - Guard

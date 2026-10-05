@@ -18,8 +18,8 @@ public actor MockServer {
     private var injectedFailures: (remaining: Int, status: Int)?
 
     var members: [UUID: Member]
-    let phones: [String: UUID]
-    let passes: [Pass]
+    var phones: [String: UUID]
+    var passes: [Pass]
     let guardPins: [String: String]
     var otpRequested: Set<String> = []
     /// Access tokens embed the epoch they were issued in; bumping it invalidates all of them at once.
@@ -31,8 +31,11 @@ public actor MockServer {
     var revocationCursor = 0
     var scanEvents: [UUID: ScanEvent] = [:]
     var consentPolicy: ConsentPolicy
-    /// Each member's latest agreement. DEMO: in memory only, so it's forgotten on relaunch.
-    var consents: [UUID: ConsentRecord] = [:]
+    /// Each member's consent history, oldest first — append-only, a withdrawal is a record too.
+    /// DEMO: in memory only, so it's forgotten on relaunch.
+    var consents: [UUID: [ConsentRecord]] = [:]
+    /// The pass revoked when a member withdrew club access, replaced if they agree again.
+    var passesRevokedByWithdrawal: [UUID: Pass] = [:]
     let events: [ClubEvent]
     let announcements: [Announcement]
     let sponsorshipPolicy = SponsorshipPolicy.club

@@ -40,8 +40,9 @@ package struct ConsentRecordDTO: Codable, Sendable {
         recordedAt = record.recordedAt
     }
 
-    package func toDomain() throws -> ConsentRecord {
-        ConsentRecord(version: version, grantedPurposes: try ConsentPurpose.set(grantedPurposes), recordedAt: recordedAt)
+    /// Tolerant: a purpose this client doesn't know can't gate anything here, so it's dropped rather than failing the record.
+    package func toDomain() -> ConsentRecord {
+        ConsentRecord(version: version, grantedPurposes: ConsentPurpose.known(grantedPurposes), recordedAt: recordedAt)
     }
 }
 

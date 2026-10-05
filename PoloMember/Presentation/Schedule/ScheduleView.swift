@@ -33,7 +33,7 @@ struct ScheduleView: View {
             .navigationTitle("Schedule")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    MoreMenu(onSignOut: actions.signOut, demoItems: demoItems)
+                    MoreMenu(onPrivacy: actions.openPrivacy, onSignOut: actions.signOut, demoItems: demoItems)
                 }
             }
             .sheet(item: $viewModel.eventToAdd) { event in

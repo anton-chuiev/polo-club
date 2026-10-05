@@ -17,13 +17,14 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         return true
     }
 
-    /// In the foreground: show the banner anyway and pick up the new announcement.
+    /// In the foreground: show the banner anyway — unless the member withdrew `clubUpdates` — and pick up the new
+    /// announcement.
     func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
         coordinator.notificationArrived()
-        return [.banner, .list, .sound]
+        return coordinator.allowsClubNotifications ? [.banner, .list, .sound] : []
     }
 
     func userNotificationCenter(

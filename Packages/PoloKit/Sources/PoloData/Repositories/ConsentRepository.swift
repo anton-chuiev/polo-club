@@ -22,7 +22,8 @@ public struct ConsentRepository: Sendable {
         }
     }
 
-    /// Fails with `.conflict` when `version` is no longer the current policy.
+    /// Records the member's choice — an agreement, a change of optional purposes, or a withdrawal of club access
+    /// when a required purpose is left out. Fails with `.conflict` when `version` is no longer the current policy.
     public func accept(_ purposes: Set<ConsentPurpose>, version: Int) async throws(APIError) -> ConsentRecord {
         try await api.send(PoloAPI.acceptConsent(purposes, version: version))
     }

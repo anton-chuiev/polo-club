@@ -15,6 +15,8 @@ final class HomeRouter {
     var selectedTab = Tab.pass
     /// Announcement ids pushed on the Updates tab.
     var updatesPath: [UUID] = []
+    /// The Privacy sheet, opened from the More menu on any tab.
+    var isPrivacyPresented = false
     private(set) var pendingLink: DeepLink?
     private var isHomeShown = false
 
@@ -44,6 +46,7 @@ final class HomeRouter {
         isHomeShown = false
         selectedTab = .pass
         updatesPath = []
+        isPrivacyPresented = false
     }
 
     private func open(_ link: DeepLink) {

@@ -29,7 +29,7 @@ struct PassView: View {
             .navigationTitle("Pass")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    MoreMenu(onSignOut: actions.signOut, demoItems: demoItems)
+                    MoreMenu(onPrivacy: actions.openPrivacy, onSignOut: actions.signOut, demoItems: demoItems)
                 }
             }
         }
