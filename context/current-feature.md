@@ -121,3 +121,9 @@ XCUITest smoke flows for both apps (guard sign-in → simulated scan → log →
 - Gate controls forced dark over the camera (unreadable on the iOS 17–18 material), club tint app-wide, category tags no longer brass/amber text on cream, dialogs attached to their triggers
 - Deferred: splitting computed `some View` properties into their own view files (skill rule, refactor across most screens)
 - Details: `context/features/ui-tests-polish-spec.md`
+
+### 2026-10-05 — Learning Docs — Completed
+Interview-prep docs in `docs/learning/en` and `docs/learning/ru` (same structure): 13 topics, each with how PoloClub uses the technology (`path:line` references), decisions, gotchas and 10–14 interview questions with answers, plus a 2-minute project pitch in each README. Docs only.
+- Every `path:line` checked against the source line; short paths that matched files in both apps were made full. Apple claims rechecked where new (Secure Enclave: P-256 + ML-KEM/ML-DSA, no Curve25519)
+- Line references are a snapshot of `main` on 2026-10-05
+- Details: `context/features/learning-docs-spec.md`
