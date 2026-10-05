@@ -25,6 +25,7 @@ struct ConsentItemRow: View {
                 }
             }
             .tint(PoloColor.primary)
+            .accessibilityIdentifier("consent.\(item.purpose.rawValue)")
         }
     }
 }

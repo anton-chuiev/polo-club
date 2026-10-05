@@ -44,24 +44,24 @@ struct DataRightsSections: View {
 
         Section {
             Button("Withdraw club access", role: .destructive) { isConfirmingWithdrawal = true }
+                .confirmationDialog("Withdraw club access?", isPresented: $isConfirmingWithdrawal, titleVisibility: .visible) {
+                    Button("Withdraw", role: .destructive) { Task { await viewModel.withdrawAccess() } }
+                } message: {
+                    Text("Your pass and upcoming guest passes are revoked at every gate. You can agree again later to get a new pass.")
+                }
         } footer: {
             Text("The club stops using your data for access control. Your pass and upcoming guest passes stop working.")
-        }
-        .confirmationDialog("Withdraw club access?", isPresented: $isConfirmingWithdrawal, titleVisibility: .visible) {
-            Button("Withdraw", role: .destructive) { Task { await viewModel.withdrawAccess() } }
-        } message: {
-            Text("Your pass and upcoming guest passes are revoked at every gate. You can agree again later to get a new pass.")
         }
 
         Section {
             Button("Delete account", role: .destructive) { isConfirmingDeletion = true }
+                .confirmationDialog("Delete your account?", isPresented: $isConfirmingDeletion, titleVisibility: .visible) {
+                    Button("Delete account", role: .destructive) { Task { await viewModel.deleteAccount() } }
+                } message: {
+                    Text("This can't be undone. Your pass and guest passes stop working and you're signed out.")
+                }
         } footer: {
             Text("Erases your personal data at the club. Gate records keep only a pass number.")
-        }
-        .confirmationDialog("Delete your account?", isPresented: $isConfirmingDeletion, titleVisibility: .visible) {
-            Button("Delete account", role: .destructive) { Task { await viewModel.deleteAccount() } }
-        } message: {
-            Text("This can't be undone. Your pass and guest passes stop working and you're signed out.")
         }
     }
 }

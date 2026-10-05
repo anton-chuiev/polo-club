@@ -4,6 +4,7 @@ import SwiftUI
 
 struct SignInView: View {
     @State private var viewModel: SignInViewModel
+    @ScaledMetric(relativeTo: .largeTitle) private var heroIconSize = 56
     @FocusState private var focusedField: Field?
 
     private enum Field {
@@ -45,7 +46,7 @@ struct SignInView: View {
     private var header: some View {
         VStack(spacing: PoloSpacing.s) {
             Image(systemName: "shield.lefthalf.filled")
-                .font(.system(size: 56))
+                .font(.system(size: heroIconSize))
                 .foregroundStyle(PoloColor.primary)
                 .accessibilityHidden(true)
             Text("PoloGuard")
@@ -64,6 +65,7 @@ struct SignInView: View {
                 .autocorrectionDisabled()
                 .textContentType(.username)
                 .focused($focusedField, equals: .gate)
+                .accessibilityIdentifier("signIn.gateId")
                 .submitLabel(.next)
                 .onSubmit { focusedField = .pin }
             Divider()
@@ -71,6 +73,7 @@ struct SignInView: View {
                 .keyboardType(.numberPad)
                 .textContentType(.password)
                 .focused($focusedField, equals: .pin)
+                .accessibilityIdentifier("signIn.pin")
         }
         .font(PoloFont.body)
         .frame(minHeight: PoloTapTarget.regular)
@@ -89,6 +92,7 @@ struct SignInView: View {
         }
         .buttonStyle(.poloPrimary)
         .disabled(!viewModel.canSubmit)
+        .accessibilityIdentifier("signIn.submit")
     }
 }
 

@@ -37,6 +37,7 @@ struct ScanLogView: View {
         case .loaded(let entries):
             List(entries) { entry in
                 ScanLogRow(content: ScanLogRowContent(entry))
+                    .accessibilityIdentifier("scanLog.row")
             }
         }
     }

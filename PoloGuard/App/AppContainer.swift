@@ -19,9 +19,14 @@ final class AppContainer {
     #endif
 
     /// The demo backend. Sessions hold it weakly, so the container keeps it alive.
-    private let server = MockServer(latency: .milliseconds(300))
+    private let server = MockServer(latency: AppContainer.serverLatency)
 
     init() throws {
+        #if DEBUG
+        if UITestLaunch.isActive {
+            UITestLaunch.eraseAppData()
+        }
+        #endif
         let sessionStore = KeychainValueStore<GuardSession>(
             service: "com.antonchuiev.poloclub.pologuard",
             account: "guard-session"
@@ -58,6 +63,14 @@ final class AppContainer {
         await server.setOffline(isOffline)
     }
     #endif
+
+    /// Simulated round trip, so loading states are visible in the demo; UI tests skip it.
+    private static var serverLatency: Duration {
+        #if DEBUG
+        if UITestLaunch.isActive { return .zero }
+        #endif
+        return .milliseconds(300)
+    }
 
     /// Keeps the Keychain copy in step with `AuthSession`, including token pairs rotated by a refresh.
     /// Sign-in saves the full session (with its gate) first; here only the tokens change.

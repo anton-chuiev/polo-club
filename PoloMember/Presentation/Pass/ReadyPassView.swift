@@ -34,7 +34,7 @@ struct ReadyPassView: View {
                 .foregroundStyle(PoloColor.primary)
         } else if viewModel.canAddToWallet {
             AddPassToWalletButton { Task { await viewModel.addToWallet() } }
-                .frame(height: 50)
+                .frame(height: PoloTapTarget.regular)
                 .frame(maxWidth: 320)
         }
     }

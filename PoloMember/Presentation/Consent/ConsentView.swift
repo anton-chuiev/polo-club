@@ -73,6 +73,7 @@ struct ConsentView: View {
             }
             .buttonStyle(.poloPrimary)
             .disabled(!viewModel.canAccept)
+            .accessibilityIdentifier("consent.agree")
             // Without the required consent the club can't issue a pass, so the only other way out is signing out.
             Button("Not now — sign out") { Task { await onSignOut() } }
                 .buttonStyle(.poloSecondary)

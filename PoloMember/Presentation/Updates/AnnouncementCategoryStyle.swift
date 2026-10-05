@@ -32,13 +32,19 @@ extension Announcement.Category {
     }
 }
 
-/// The small category label on a card and on the detail screen.
+/// The small category label on a card and on the detail screen. Only the icon takes the category colour:
+/// brass and amber text on the cream surface fall below 4.5:1.
 struct CategoryTag: View {
     let category: Announcement.Category
 
     var body: some View {
-        Label(category.title, systemImage: category.systemImage)
-            .font(PoloFont.caption.weight(.semibold))
-            .foregroundStyle(category.color)
+        Label {
+            Text(category.title)
+        } icon: {
+            Image(systemName: category.systemImage)
+                .foregroundStyle(category.color)
+        }
+        .font(PoloFont.caption.weight(.semibold))
+        .foregroundStyle(.secondary)
     }
 }

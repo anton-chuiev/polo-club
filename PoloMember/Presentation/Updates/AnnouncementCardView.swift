@@ -43,7 +43,7 @@ struct AnnouncementCardView: View {
         }
         .overlay {
             if announcement.category == .urgent {
-                RoundedRectangle(cornerRadius: PoloRadius.card, style: .continuous)
+                RoundedRectangle(cornerRadius: PoloRadius.card)
                     .stroke(PoloColor.pending, lineWidth: 2)
             }
         }

@@ -16,6 +16,7 @@ struct PhoneStepView: View {
                         .textContentType(.telephoneNumber)
                         .focused($isFocused)
                         .accessibilityLabel("Mobile number")
+                        .accessibilityIdentifier("signIn.phone")
                 }
                 .font(PoloFont.body)
                 .frame(minHeight: PoloTapTarget.regular)
@@ -33,6 +34,7 @@ struct PhoneStepView: View {
             }
             .buttonStyle(.poloPrimary)
             .disabled(!viewModel.canRequestCode)
+            .accessibilityIdentifier("signIn.sendCode")
         }
     }
 }
@@ -55,6 +57,7 @@ struct CodeStepView: View {
                 .frame(minHeight: PoloTapTarget.regular)
                 .focused($isFocused)
                 .onAppear { isFocused = true }
+                .accessibilityIdentifier("signIn.code")
             Button {
                 isFocused = false
                 Task { await viewModel.verify() }
@@ -63,6 +66,7 @@ struct CodeStepView: View {
             }
             .buttonStyle(.poloPrimary)
             .disabled(!viewModel.canVerify)
+            .accessibilityIdentifier("signIn.verify")
             HStack {
                 Button("Change number") { viewModel.changeNumber() }
                 Spacer()

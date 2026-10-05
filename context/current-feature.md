@@ -1,18 +1,34 @@
-# Current Feature
+# Current Feature: UI Tests & Polish
 
 ## Status
 
 <!-- Not Started|In Progress|Completed -->
 
-Not Started
+In Progress
 
 ## Goals
 
 <!-- Goals & requirements -->
 
+- **PoloGuard smoke (XCUITest):** sign-in → DEBUG "Simulate scan" → full-screen ALLOW result → dismiss → scan visible in the log → sign-out back to sign-in. Covers `AppCoordinator` routing, which has no unit tests (carry-over from feature 5)
+- **PoloMember smoke (XCUITest):** OTP sign-in → POPIA consent (required purpose only) → Home `TabView` with the Pass tab showing a QR → walk the Schedule / Updates / Guests tabs → More → sign-out back to sign-in
+- **Deterministic launch:** each UI test starts signed out with empty caches, no network, no wall-clock dependence on test outcome, and no system alerts (notification permission is only asked with `clubUpdates`, so the smoke doesn't tick it)
+- **Stable selectors:** `accessibilityIdentifier`s on the elements the smoke flows drive — none exist yet
+- **Liquid Glass polish:** review both apps on iOS 26 and the iOS 17/18 material fallback; fix visual inconsistencies in existing screens only — no new screens or features
+- Xcode template stubs in `PoloGuardUITests/` and `PoloMemberUITests/` replaced by the smoke flows; `xcodebuild test` for both app schemes (unit + UI) and PoloKit passes
+
 ## Notes
 
 <!-- Any extra notes -->
+
+- Source: backlog row 14 (`context/features/backlog.md`); spec: `context/features/ui-tests-polish-spec.md`
+- Current state: UI test targets contain only the Xcode templates (`*UITests.swift`, `*UITestsLaunchTests.swift`); no launch-argument hooks, no accessibility identifiers. `GlassEffect` is used only inside `PoloDesign/GlassCard` (`.glassEffect(.regular, in:)` on iOS 26)
+- Persistent state a test must reset: Keychain (session, consent, pass, device key, guest passes), PoloGuard SwiftData scan log + revocations, `FileValueStore` JSON caches, `UserDefaults` flags (Wallet, unread, "Added to Calendar"). Likely a DEBUG-only launch argument (e.g. `-uiTesting`) read in the composition root — this is a new production seam, confirm before adding
+- Each app runs its own in-process `MockServer`, so tests need no backend; latency injection should be off (or zero) under the test argument to keep runs fast
+- Coding standards' "no UITests during scaffolding" no longer applies; UITests are explicitly in scope here
+- Decided: reset via a DEBUG-only `-uiTesting` launch argument that wipes Keychain, SwiftData, JSON caches and `UserDefaults` at startup (approved new seam)
+- Decided: polish scope = review **all** screens of both apps with the `swiftui-pro` skill (plus glass consistency on iOS 26 vs. the iOS 17/18 fallback); findings become the polish list
+- Decided: delete the template `*UITestsLaunchTests.swift` files (no assertions, run once per UI configuration, slow the suite)
 
 ## History
 

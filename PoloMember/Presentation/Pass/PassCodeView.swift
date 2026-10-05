@@ -15,6 +15,7 @@ struct PassCodeView: View {
                         .interpolation(.none)
                         .resizable()
                         .scaledToFit()
+                        .accessibilityIdentifier("pass.qr")
                 } else {
                     ContentUnavailableView(
                         "Code unavailable",
@@ -25,7 +26,7 @@ struct PassCodeView: View {
             }
             .padding(PoloSpacing.l)
             // QR codes need a light quiet zone to scan, in dark mode too.
-            .background(.white, in: RoundedRectangle(cornerRadius: PoloRadius.card, style: .continuous))
+            .background(.white, in: RoundedRectangle(cornerRadius: PoloRadius.card))
             .frame(maxWidth: 320)
 
             if image != nil {
