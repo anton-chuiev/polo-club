@@ -1,42 +1,18 @@
-# Current Feature: Learning Docs
+# Current Feature
 
 ## Status
 
 <!-- Not Started|In Progress|Completed -->
 
-In Progress
+Not Started
 
 ## Goals
 
 <!-- Goals & requirements -->
 
-- `docs/learning/en/` and `docs/learning/ru/` (same files, English and Russian) get one Markdown file per technology used in the project, written for interview prep: what it is, how PoloClub uses it (with `file:line` references to the real code), the decisions/trade-offs taken and gotchas found during the build
-- Each file ends with 10–15 interview questions + concise answers (basic → senior), anchored to this codebase where possible
-- `docs/learning/README.md` links both languages; `en/README.md` and `ru/README.md` — index of topics with a one-line hook each, plus a short "project pitch" walkthrough (architecture in 2 minutes)
-- Proposed topics (one file each):
-  - `swift-concurrency` — Swift 6 strict concurrency, actors, `Sendable`, `@MainActor`, single-flight (`AuthSession`, `SyncEngine`), `SessionFence`, `NonisolatedNonsendingByDefault`
-  - `swiftui-architecture` — Clean Architecture + MVVM + Coordinator, `@Observable`, `@Environment` DI, `NavigationStack` routing, `HomeRouter`, Liquid Glass with fallback
-  - `spm-modularization` — PoloKit modules, dependency direction, `public`/`package`/`internal` access
-  - `cryptokit-pass-tokens` — Ed25519, club-signed credential + device signature, 30 s rotation, clock skew, `PC1.` format, offline `PassVerifier`
-  - `qr-scanning` — CoreImage QR generation, VisionKit `DataScannerViewController`, AVFoundation fallback
-  - `networking-mock-server` — `APIClient`, typed `APIError`, `MockURLProtocol` + `MockServer` actor, 401-driven refresh
-  - `swiftdata-offline-sync` — `@ModelActor`, outbox, idempotency, `SyncEngine`, conflict resolution, migration traps
-  - `keychain-secure-storage` — Keychain items, `ThisDeviceOnly`, device key, why not Secure Enclave
-  - `passkit-wallet`, `eventkit-calendar`, `push-deep-links` — mocked Wallet, `EKEventEditViewController` without permission, `simctl push`, `poloclub://`, main-actor notification delegate
-  - `popia-privacy` — consent versioning, withdrawal vs deletion, export, no personal data in logs
-  - `testing` — Swift Testing, protocol-seam mocks, determinism (`Gate`, `ManualSleeper`), XCUITest with `-uiTesting`
-- Every code reference verified against the current `main`; Apple API claims checked with Apple docs MCP / Context7
-- Docs only — no source code changes; no unit tests needed (nothing to test)
-
 ## Notes
 
 <!-- Any extra notes -->
-
-- Source: backlog #15 (`learning-docs` — "`docs/learning/*.md` per technology + interview questions"). Spec: `context/features/learning-docs-spec.md`
-- Material per topic comes from the code plus the feature specs in `context/features/*-spec.md` and the History bullets (decisions and gotchas already documented there)
-- Purpose: StartupSoft short-term iOS role interview — the docs should let the author explain and defend every choice in the project
-- Decided at `start`: topic list as above; two copies — English and Russian (code identifiers, file paths and API names stay in English in the Russian copy); 10–15 questions per file
-- `pass-qr-tool` (#16) is still after this in the backlog
 
 ## History
 
@@ -145,3 +121,9 @@ XCUITest smoke flows for both apps (guard sign-in → simulated scan → log →
 - Gate controls forced dark over the camera (unreadable on the iOS 17–18 material), club tint app-wide, category tags no longer brass/amber text on cream, dialogs attached to their triggers
 - Deferred: splitting computed `some View` properties into their own view files (skill rule, refactor across most screens)
 - Details: `context/features/ui-tests-polish-spec.md`
+
+### 2026-10-05 — Learning Docs — Completed
+Interview-prep docs in `docs/learning/en` and `docs/learning/ru` (same structure): 13 topics, each with how PoloClub uses the technology (`path:line` references), decisions, gotchas and 10–14 interview questions with answers, plus a 2-minute project pitch in each README. Docs only.
+- Every `path:line` checked against the source line; short paths that matched files in both apps were made full. Apple claims rechecked where new (Secure Enclave: P-256 + ML-KEM/ML-DSA, no Curve25519)
+- Line references are a snapshot of `main` on 2026-10-05
+- Details: `context/features/learning-docs-spec.md`
