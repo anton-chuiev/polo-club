@@ -1,34 +1,18 @@
-# Current Feature: Member Privacy
+# Current Feature
 
 ## Status
 
 <!-- Not Started|In Progress|Completed -->
 
-In Progress
+Not Started
 
 ## Goals
 
 <!-- Goals & requirements -->
 
-- Privacy settings screen in PoloMember, reachable from the Home "More" menu: shows the accepted consent (policy version, date, granted purposes)
-- Change consent: toggle optional purposes and re-record the consent; withdrawing `clubUpdates` stops club notifications; withdrawing the required `accessControl` means the member can no longer hold a pass (flow defined in the spec)
-- Export my data: a JSON of what the club holds about the member (profile, consent history, passes, scans/sponsorships as applicable), shared via `ShareLink`
-- Delete account: server removes the member's data and revokes their pass + guest passes; the app wipes all local state (session, consent, pass, device key, caches, Wallet/read flags) and returns to sign-in
-- Mock server routes + `PoloData` repository methods for withdraw/export/delete, with typed `APIError`s
-- Carry-over from feature 8: `consent-policy.json` still offers `vehiclePlates`/`photo` ("add them in your profile") with no profile to collect them — drop them or reword
-- Unit tests for the repository, server routes and view models; no personal data in logs
-
 ## Notes
 
 <!-- Any extra notes -->
-
-- Spec: `context/features/member-privacy-spec.md`
-- Existing pieces: `ConsentRepository` (`policy`, `record`, `accept`), routes `GET /consent/policy`, `GET|PUT /members/me/consent`, `GET /members/me`; consent cached in the Keychain; sign-out already clears pass, device key, Wallet flags and caches behind `SessionFence`
-- Decisions:
-  1. Withdrawing consent ≠ deleting the account. Consent history is append-only: a withdrawal is a new record. Withdrawing an optional purpose just re-records consent. Withdrawing `accessControl` (after a confirmation that explains the consequences) makes the server revoke the member's pass and future guest passes so offline guards deny them; the app clears local pass/guest data and routes to the consent screen. Re-consent issues a new pass. Account deletion is a separate, explicit action: the server erases personal data and keeps only pseudonymised gate logs (pass id, no name) as a security record
-  2. Drop `vehiclePlates`/`photo` from the policy and bump it to version 2 (any policy change = new version; cached members re-consent on the next online launch). Old records that still contain the removed purposes must decode
-  3. Export is built on the server (`GET /members/me/export`) — the club is the source of truth and holds data the device doesn't (consent history, gate scans from guard devices, sponsorships). Machine-readable JSON, the app saves it to a file and shares it via `ShareLink`
-  4. Export, withdrawal and deletion are online only — offline shows an error, no outbox
 
 ## History
 
@@ -123,3 +107,10 @@ PoloMember gets a Guests tab: sponsor a guest by name and visit date (limit 4 pe
 - Pass and guest credentials share one device key created under a lock, so two first refreshes can't orphan a credential. Statuses Upcoming/Today/Past — the server can't know if a guest entered
 - Known limitation: a refresh in flight can briefly overwrite a just-created or cancelled guest until the next refresh. Flow checked by hand in the simulator
 - Details: `context/features/member-sponsorship-spec.md`
+
+### 2026-10-05 — Member Privacy — Completed
+PoloMember gets a Privacy sheet in the More menu: recorded consent, optional purposes saved immediately, data export shared via `ShareLink`, withdrawal of club access and account deletion — all online only. PoloKit: append-only consent history, `GET /members/me/export`, `DELETE /members/me`, `AccountRepository`; policy v2 without `vehiclePlates`/`photo`. 16 new PoloKit tests (240 total) + 23 PoloMember test functions.
+- Withdrawal ≠ deletion: a `PUT` without `accessControl` is recorded, revokes the pass and unfinished guest passes; agreeing again issues a fresh pass (a lost-card revocation isn't replaced). Deletion erases the member and keeps gate scans (pass id only)
+- Export is built on the server and passed through unparsed; the file gets complete protection and is removed when the sheet closes and on sign-out. Records drop unknown purposes, so a cached v1 consent still opens the app offline
+- Without the `clubUpdates` consent, delivered notifications are removed and foreground banners suppressed. Flows checked by hand in the simulator
+- Details: `context/features/member-privacy-spec.md`
