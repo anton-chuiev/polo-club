@@ -5,7 +5,7 @@ import SwiftUI
 
 /// A guest's pass: the rotating QR on the visit day, when it becomes valid before it, and cancelling while upcoming.
 struct GuestPassView: View {
-    let viewModel: GuestsViewModel
+    @Bindable var viewModel: GuestsViewModel
     let guestId: UUID
 
     @Environment(\.dismiss) private var dismiss
@@ -24,11 +24,7 @@ struct GuestPassView: View {
         .background(PoloColor.surface)
         .navigationTitle("Guest pass")
         .navigationBarTitleDisplayMode(.inline)
-        .alert(
-            "Couldn't cancel",
-            isPresented: Binding { viewModel.cancelError != nil } set: { if !$0 { viewModel.cancelError = nil } }
-        ) {
-            Button("OK", role: .cancel) {}
+        .alert("Couldn't cancel", isPresented: $viewModel.isShowingCancelError) {
         } message: {
             Text(viewModel.cancelError ?? "")
         }
@@ -93,12 +89,7 @@ private struct GuestCard: View {
     var body: some View {
         GlassCard {
             VStack(alignment: .leading, spacing: PoloSpacing.m) {
-                Label("GUEST", systemImage: "person.badge.plus")
-                    .font(PoloFont.caption.weight(.bold))
-                    .foregroundStyle(PoloColor.onAccent)
-                    .padding(.horizontal, PoloSpacing.m)
-                    .padding(.vertical, PoloSpacing.xs)
-                    .background(PoloColor.accent, in: Capsule())
+                GuestBadge()
                 Text(guest.sponsorship.guestName)
                     .font(PoloFont.title)
                 HStack {

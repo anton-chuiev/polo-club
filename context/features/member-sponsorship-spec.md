@@ -18,9 +18,9 @@ Slim scope, agreed on 2026-10-05: invite links and a guest's own app, Wallet for
 
 ## Domain (PoloDomain)
 
-- `Sponsorship`: `id`, `guestName`, `visitDate` (a club day), `pass: Pass` (kind `.guest(sponsorId:)`, `memberId` = a server-generated guest id), `status` (`.upcoming` / `.today` / `.expired` / `.cancelled`), derived from the club day.
-- `SponsorshipAllowance`: `used`, `limit` for the month of a given date.
-- Club day = `Africa/Johannesburg` (as in Schedule): the pass is valid from 00:00 to 24:00 of the visit day.
+- `Sponsorship`: `id`, `guestName`, `pass: Pass` (kind `.guest(sponsorId:)`, `memberId` = a server-generated guest id); `visitDate` = `pass.validFrom`; `status(at:)` → `.upcoming` / `.today` / `.past`, derived from the pass's validity. A cancelled guest is simply gone from the list.
+- `SponsorshipPolicy` (`.club`: limit 4, horizon 60 days): `bookableDays`, `isBookable`, `used(by:inMonthOf:)`, `remaining(after:inMonthOf:)`, `canCancel` — shared by the mock server and the app.
+- `Calendar.club`: Gregorian in `Africa/Johannesburg` (as in Schedule); the pass is valid from 00:00 to 24:00 of the visit day.
 
 ## API + mock server
 
@@ -92,3 +92,9 @@ Slim scope, agreed on 2026-10-05: invite links and a guest's own app, Wallet for
 - **Client rules mirror the server's** through `SponsorshipPolicy` in PoloDomain (limit 4, horizon 60 days, `Calendar.club`): the form disables "Create pass" and explains a full month before the member submits; the server stays authoritative.
 - **Guard:** `ScanResultContent.isGuest` → brass GUEST badge and "Visit date … · arrives with their sponsor" (formatted in club time). `DemoScanGenerator.Scenario.guest` ("Guest pass (today)") in the DEBUG menu.
 - Guest QR rotates like the member's (`PassCodeView`, one signature per window cached in `GuestsViewModel`), at full brightness, and only on the visit day.
+- Review fixes: the brass GUEST capsule is one `GuestBadge` in PoloDesign, used by both apps; the cancel alert binds to `GuestsViewModel.isShowingCancelError` instead of a `Binding(get:set:)` in the view.
+
+## Known limitations (accepted for the MVP)
+
+- **Refresh vs sponsor race:** if the tab's refresh is still in flight (the mock server's 300 ms latency) when a sponsorship or cancel completes, the refresh's older list can overwrite the screen and the cache. The server has the change, so the next refresh (opening the tab, pull to refresh) shows it. Serialising the repository's operations isn't worth it for the MVP.
+- **Shared device key test** (`sharesDeviceKeyWithPass`) checks the invariant "both first requests carry the same key"; without the lock it would fail only sometimes, not deterministically. The lock itself is a few lines; a deterministic race harness would cost more than it protects.

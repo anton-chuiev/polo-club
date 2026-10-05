@@ -34,7 +34,7 @@ struct ScanResultView: View {
             HStack(spacing: PoloSpacing.s) {
                 StatusChip(content.status)
                 if content.isGuest {
-                    guestBadge
+                    GuestBadge()
                 }
             }
             Text(content.headline)
@@ -55,16 +55,6 @@ struct ScanResultView: View {
         }
         .padding(PoloSpacing.xl)
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    /// Brass, as on the member's guest list — the guard tells a guest from a member at a glance.
-    private var guestBadge: some View {
-        Label("GUEST", systemImage: "person.badge.plus")
-            .font(PoloFont.caption.weight(.bold))
-            .foregroundStyle(PoloColor.onAccent)
-            .padding(.horizontal, PoloSpacing.m)
-            .padding(.vertical, PoloSpacing.xs + PoloSpacing.xxs)
-            .background(PoloColor.accent, in: Capsule())
     }
 
     private var isAllowed: Bool {

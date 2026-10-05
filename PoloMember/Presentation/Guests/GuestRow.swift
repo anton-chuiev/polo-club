@@ -30,28 +30,3 @@ struct GuestRow: View {
         .accessibilityElement(children: .combine)
     }
 }
-
-struct GuestStatusChip: View {
-    let status: Sponsorship.Status
-
-    var body: some View {
-        switch status {
-        case .upcoming: StatusChip(.pending, title: "Upcoming")
-        case .today: StatusChip(.allowed, title: "Today")
-        // No status colour: nothing to act on, and the offline chip's icon would mislead.
-        case .past:
-            Text("Past")
-                .font(PoloFont.caption.weight(.semibold))
-                .foregroundStyle(.secondary)
-        }
-    }
-}
-
-extension FormatStyle where Self == Date.FormatStyle {
-    /// A visit day as the club counts it — "Mon, 12 Oct 2026" — wherever the phone is.
-    static var clubDay: Date.FormatStyle {
-        var style = Date.FormatStyle(date: .abbreviated, time: .omitted).weekday(.abbreviated)
-        style.timeZone = Calendar.club.timeZone
-        return style
-    }
-}

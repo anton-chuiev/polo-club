@@ -35,7 +35,13 @@ final class GuestsViewModel {
 
     private(set) var cancellingId: UUID?
     /// Why the last cancel failed; shown as an alert.
-    var cancelError: String?
+    private(set) var cancelError: String?
+
+    /// Drives the alert; dismissing it forgets the error.
+    var isShowingCancelError: Bool {
+        get { cancelError != nil }
+        set { if !newValue { cancelError = nil } }
+    }
 
     let calendar = Calendar.club
     private let refreshGuests: Refresh

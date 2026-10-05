@@ -269,6 +269,17 @@ struct GuestsViewModelTests {
         #expect(viewModel.phase == .ready(Self.list))
     }
 
+    @Test("Dismissing the cancel alert forgets the error")
+    func dismissCancelError() async {
+        let viewModel = makeViewModel(cancel: { _ throws(SponsorshipError) in throw .tooLateToCancel })
+        await viewModel.cancel(Self.upcoming)
+        #expect(viewModel.isShowingCancelError)
+
+        viewModel.isShowingCancelError = false
+
+        #expect(viewModel.cancelError == nil)
+    }
+
     // MARK: - Guest QR
 
     @Test("Only a guest whose visit is today gets a code")

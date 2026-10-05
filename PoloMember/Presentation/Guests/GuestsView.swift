@@ -112,6 +112,8 @@ private struct AllowanceHeader: View {
                         .monospacedDigit()
                 }
                 .frame(width: 48, height: 48)
+                // The title already says how many are used; the ring would be read as a stray number.
+                .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: PoloSpacing.xxs) {
                     Text(title)
                         .font(PoloFont.headline)
