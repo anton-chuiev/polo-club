@@ -31,7 +31,12 @@ struct ScanResultView: View {
 
     private var details: some View {
         VStack(alignment: .leading, spacing: PoloSpacing.m) {
-            StatusChip(content.status)
+            HStack(spacing: PoloSpacing.s) {
+                StatusChip(content.status)
+                if content.isGuest {
+                    GuestBadge()
+                }
+            }
             Text(content.headline)
                 .font(PoloFont.title)
             if let detail = content.detail {
@@ -59,6 +64,14 @@ struct ScanResultView: View {
 
 #Preview("Allowed") {
     let pass = Pass(id: UUID(), memberId: UUID(), kind: .member, validFrom: .now, validUntil: .now.addingTimeInterval(86_400 * 90))
+    if let content = ScanResultContent(.decided(GateVerdict(decision: .allow(pass)), isLogged: true)) {
+        ScanResultView(content: content) {}
+    }
+}
+
+#Preview("Guest") {
+    let today = Calendar.club.startOfDay(for: .now)
+    let pass = Pass(id: UUID(), memberId: UUID(), kind: .guest(sponsorId: UUID()), validFrom: today, validUntil: today.addingTimeInterval(86_400))
     if let content = ScanResultContent(.decided(GateVerdict(decision: .allow(pass)), isLogged: true)) {
         ScanResultView(content: content) {}
     }

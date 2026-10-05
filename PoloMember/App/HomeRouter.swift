@@ -9,6 +9,7 @@ final class HomeRouter {
         case pass
         case schedule
         case updates
+        case guests
     }
 
     var selectedTab = Tab.pass

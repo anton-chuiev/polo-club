@@ -20,7 +20,7 @@ struct PassRepositoryTests {
     let fence = SessionFence()
 
     func makeRepository(_ client: StubbedClient, issuer: Curve25519.Signing.PrivateKey = Self.issuerKey) -> PassRepository {
-        PassRepository(api: client.client, deviceKeyStore: deviceKeys, cache: cache, fence: fence, issuerPublicKey: issuer.publicKey)
+        PassRepository(api: client.client, deviceKey: DeviceKey(store: deviceKeys), cache: cache, fence: fence, issuerPublicKey: issuer.publicKey)
     }
 
     /// Answers like the club server: issues a credential for the device key in the request body.
@@ -153,7 +153,7 @@ struct PassRepositoryTests {
         let client = Self.server()
         let repository = PassRepository(
             api: client.client,
-            deviceKeyStore: InMemoryValueStore<Data>(failingWith: .unexpectedStatus(-25_300)),
+            deviceKey: DeviceKey(store: InMemoryValueStore<Data>(failingWith: .unexpectedStatus(-25_300))),
             cache: cache,
             fence: fence,
             issuerPublicKey: Self.issuerKey.publicKey

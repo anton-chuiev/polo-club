@@ -57,6 +57,10 @@ extension MockServer {
         case ("PUT", "/members/me/consent"): withMember(request) { acceptConsent(request, memberId: $0) }
         case ("GET", "/revocations"): withGuard(request) { revocations(request) }
         case ("POST", "/scan-events"): withGuard(request) { uploadScanEvents(request) }
+        case ("GET", "/sponsorships"): withMember(request) { listSponsorships(request, memberId: $0) }
+        case ("POST", "/sponsorships"): withMember(request) { createSponsorship(request, memberId: $0) }
+        case ("DELETE", let path) where path.hasPrefix("/sponsorships/"):
+            withMember(request) { cancelSponsorship(id: path.dropFirst("/sponsorships/".count), memberId: $0) }
         default: .error(status: 404, code: "not_found", message: "No route for \(request.method) \(request.path).")
         }
     }
@@ -124,9 +128,7 @@ extension MockServer {
         guard let pass = passes.first(where: { $0.memberId == memberId && $0.kind == .member && !revoked.contains($0.id) }) else {
             return .error(status: 404, code: "pass_not_found", message: "This member has no active pass.")
         }
-        guard let credential = try? issuer.issue(pass: pass, devicePublicKey: deviceKey) else {
-            return .error(status: 500, code: "issue_failed", message: "The credential couldn't be issued.")
-        }
+        guard let credential = try? issuer.issue(pass: pass, devicePublicKey: deviceKey) else { return .issueFailed }
         return .encoding(CredentialDTO(credential))
     }
 
@@ -168,6 +170,84 @@ extension MockServer {
         let record = ConsentRecord(version: body.version, grantedPurposes: purposes, recordedAt: Date())
         consents[memberId] = record
         return .encoding(ConsentRecordDTO(record))
+    }
+
+    // MARK: - Sponsorship
+
+    /// The member's guests from the start of this club month on — what the month's allowance is counted from —
+    /// each with a credential bound to the device key in the query.
+    private func listSponsorships(_ request: MockRequest, memberId: UUID) -> MockResponse {
+        guard let deviceKey = request.query["deviceKey"].flatMap(Data.init(hexString:)).flatMap(Self.publicKey) else {
+            return .badRequest
+        }
+        let monthStart = Calendar.club.dateInterval(of: .month, for: now())?.start ?? now()
+        let listed = activeSponsorships(of: memberId)
+            .filter { $0.visitDate >= monthStart }
+            .sorted { $0.visitDate < $1.visitDate }
+        do {
+            let dtos = try listed.map { try sponsorshipDTO($0, deviceKey: deviceKey) }
+            return .encoding(SponsorshipListDTO(policy: sponsorshipPolicy, sponsorships: dtos))
+        } catch {
+            return .issueFailed
+        }
+    }
+
+    private func createSponsorship(_ request: MockRequest, memberId: UUID) -> MockResponse {
+        guard let body = decode(SponsorshipRequestDTO.self, from: request),
+              let deviceKey = Self.publicKey(body.devicePublicKey)
+        else { return .badRequest }
+        let guestName = body.guestName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard (1...Sponsorship.maxGuestNameLength).contains(guestName.count) else {
+            return .error(status: 422, code: "invalid_guest_name", message: "Enter your guest's full name.")
+        }
+        guard let visitDate = ClubDay.date(from: body.visitDate),
+              sponsorshipPolicy.isBookable(visitDate, now: now())
+        else {
+            return .error(status: 422, code: "invalid_visit_date", message: "Guests can be booked from today up to two months ahead.")
+        }
+        guard sponsorshipPolicy.remaining(after: activeSponsorships(of: memberId), inMonthOf: visitDate) > 0 else {
+            return .error(status: 409, code: "limit_reached", message: "No guest passes left for that month.")
+        }
+
+        let nextDay = Calendar.club.date(byAdding: .day, value: 1, to: visitDate) ?? visitDate.addingTimeInterval(86_400)
+        // The guest isn't a member, so the pass is issued to a fresh guest id.
+        let pass = Pass(id: UUID(), memberId: UUID(), kind: .guest(sponsorId: memberId), validFrom: visitDate, validUntil: nextDay)
+        let sponsorship = Sponsorship(id: UUID(), guestName: guestName, pass: pass)
+        do {
+            let dto = try sponsorshipDTO(sponsorship, deviceKey: deviceKey)
+            sponsorships.append(SponsorshipRecord(sponsorship: sponsorship, sponsorId: memberId))
+            return .encoding(dto, status: 201)
+        } catch {
+            return .issueFailed
+        }
+    }
+
+    /// Revokes the guest pass, so gates deny it after their next sync, and frees its slot.
+    private func cancelSponsorship(id: Substring, memberId: UUID) -> MockResponse {
+        guard let index = sponsorships.firstIndex(where: {
+            $0.sponsorship.id.uuidString == id.uppercased() && $0.sponsorId == memberId && !$0.isCancelled
+        }) else {
+            return .error(status: 404, code: "sponsorship_not_found", message: "No such guest.")
+        }
+        guard sponsorshipPolicy.canCancel(sponsorships[index].sponsorship, now: now()) else {
+            return .error(status: 409, code: "visit_started", message: "The visit day has started; the pass can't be cancelled.")
+        }
+        sponsorships[index].isCancelled = true
+        revoke(passId: sponsorships[index].sponsorship.pass.id)
+        return .noContent
+    }
+
+    private func activeSponsorships(of memberId: UUID) -> [Sponsorship] {
+        sponsorships.filter { $0.sponsorId == memberId && !$0.isCancelled }.map(\.sponsorship)
+    }
+
+    private func sponsorshipDTO(_ sponsorship: Sponsorship, deviceKey: Curve25519.Signing.PublicKey) throws -> SponsorshipDTO {
+        let credential = try issuer.issue(pass: sponsorship.pass, devicePublicKey: deviceKey)
+        return SponsorshipDTO(id: sponsorship.id, guestName: sponsorship.guestName, credential: credential)
+    }
+
+    private static func publicKey(_ raw: Data) -> Curve25519.Signing.PublicKey? {
+        try? Curve25519.Signing.PublicKey(rawRepresentation: raw)
     }
 
     // MARK: - Guard
@@ -243,4 +323,5 @@ private extension MockResponse {
     static let badRequest = MockResponse.error(status: 400, code: "bad_request", message: "The request body is invalid.")
     static let unauthorized = MockResponse.error(status: 401, code: "unauthorized", message: "Sign in to continue.")
     static let forbidden = MockResponse.error(status: 403, code: "forbidden", message: "Not available for this account.")
+    static let issueFailed = MockResponse.error(status: 500, code: "issue_failed", message: "The credential couldn't be issued.")
 }

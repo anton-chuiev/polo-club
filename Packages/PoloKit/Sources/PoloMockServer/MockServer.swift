@@ -35,6 +35,9 @@ public actor MockServer {
     var consents: [UUID: ConsentRecord] = [:]
     let events: [ClubEvent]
     let announcements: [Announcement]
+    let sponsorshipPolicy = SponsorshipPolicy.club
+    /// Every guest pass issued, cancelled ones included. DEMO: in memory only, so it's forgotten on relaunch.
+    var sponsorships: [SponsorshipRecord] = []
 
     /// - Parameters:
     ///   - latency: simulated round-trip time; keep `.zero` in tests.
@@ -122,4 +125,11 @@ public actor MockServer {
         }
         return route(request)
     }
+}
+
+/// A guest pass as the server keeps it: who sponsored it and whether it was cancelled.
+struct SponsorshipRecord {
+    let sponsorship: Sponsorship
+    let sponsorId: UUID
+    var isCancelled = false
 }

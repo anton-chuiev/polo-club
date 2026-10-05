@@ -60,6 +60,38 @@ public enum PoloAPI {
         Endpoint(method: .get, path: "/announcements", requiresAuth: true, dto: [AnnouncementDTO].self) { try $0.map { try $0.toDomain() } }
     }
 
+    // MARK: - Sponsorship
+
+    /// The member's guests from the start of this month on, each with a credential bound to `devicePublicKey`.
+    /// Mapped by `SponsorshipRepository`, which verifies the credentials first.
+    package static func sponsorships(devicePublicKey: Curve25519.Signing.PublicKey) -> Endpoint<SponsorshipListDTO> {
+        Endpoint(
+            method: .get, path: "/sponsorships",
+            query: [URLQueryItem(name: "deviceKey", value: devicePublicKey.rawRepresentation.hexString)],
+            requiresAuth: true, dto: SponsorshipListDTO.self
+        ) { $0 }
+    }
+
+    /// 409 when the month's limit is reached; 422 `invalid_visit_date` / `invalid_guest_name`.
+    package static func sponsor(
+        guestName: String, visitDate: Date, devicePublicKey: Curve25519.Signing.PublicKey
+    ) -> Endpoint<SponsorshipDTO> {
+        Endpoint(
+            method: .post, path: "/sponsorships",
+            body: SponsorshipRequestDTO(
+                guestName: guestName,
+                visitDate: ClubDay.string(from: visitDate),
+                devicePublicKey: devicePublicKey.rawRepresentation
+            ),
+            requiresAuth: true, dto: SponsorshipDTO.self
+        ) { $0 }
+    }
+
+    /// 409 once the visit day has started; 404 when there's no such guest (already cancelled).
+    package static func cancelSponsorship(id: UUID) -> Endpoint<Void> {
+        Endpoint(method: .delete, path: "/sponsorships/\(id.uuidString)", requiresAuth: true)
+    }
+
     // MARK: - Consent
 
     /// Public: the policy text isn't personal data.

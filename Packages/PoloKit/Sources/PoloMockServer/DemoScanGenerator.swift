@@ -9,6 +9,8 @@ import PoloSecurity
 public struct DemoScanGenerator: Sendable {
     public enum Scenario: String, CaseIterable, Identifiable, Sendable {
         case valid
+        /// A guest pass a member sponsored for today, shown from the sponsor's phone.
+        case guest
         /// A code captured earlier and shown again — older than the rotation window allows.
         case screenshot
         /// A credential signed by someone other than the club.
@@ -46,6 +48,16 @@ public struct DemoScanGenerator: Sendable {
         switch scenario {
         case .valid:
             return try present(clubIssuer.issue(pass: validPass, devicePublicKey: deviceKey.publicKey), with: deviceKey, at: date)
+        case .guest:
+            let visitDay = Calendar.club.dateInterval(of: .day, for: date) ?? DateInterval(start: date, duration: 86_400)
+            let guestPass = Pass(
+                id: UUID(),
+                memberId: UUID(),
+                kind: .guest(sponsorId: validPass.memberId),
+                validFrom: visitDay.start,
+                validUntil: visitDay.end
+            )
+            return try present(clubIssuer.issue(pass: guestPass, devicePublicKey: deviceKey.publicKey), with: deviceKey, at: date)
         case .screenshot:
             let credential = try clubIssuer.issue(pass: validPass, devicePublicKey: deviceKey.publicKey)
             return try present(credential, with: deviceKey, at: date.addingTimeInterval(-3 * window.length))

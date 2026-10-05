@@ -100,3 +100,10 @@ A refresh still in flight at sign-out can no longer write its cache back: a shar
 - PoloKit doesn't enable `NonisolatedNonsendingByDefault`, so a repository's `refresh()` resumes off the main actor and its save could land after the main-actor sign-out; cancelling `.task`s can't stop a response already received
 - Race reproduced deterministically (stub held on a `Gate` after signalling it started): red on the old code with "Thandi Mokoena" left in the pass cache, green with the fence
 - Details: `context/features/sign-out-cache-race-spec.md`
+
+### 2026-10-05 — Member Sponsorship — Completed
+PoloMember gets a Guests tab: sponsor a guest by name and visit date (limit 4 per club month, up to 60 days ahead), show the guest's rotating QR from the sponsor's phone on the visit day, cancel before it (the pass is revoked), cached offline in the Keychain. PoloKit: `Sponsorship` + `SponsorshipPolicy`, `SponsorshipRepository`, shared `DeviceKey`, `/sponsorships` routes, `GuestBadge`; PoloGuard shows GUEST + visit date. 39 new PoloKit tests (224 total) + 20 PoloMember and 2 PoloGuard test functions.
+- Slim scope: name + date only, the guest arrives with the sponsor; no invite links, guest app, Wallet, ID/plate or "Sponsored by" at the gate. Visit day and validity travel only inside the club-signed credential, verified (issuer + `.guest` kind) before showing
+- Pass and guest credentials share one device key created under a lock, so two first refreshes can't orphan a credential. Statuses Upcoming/Today/Past — the server can't know if a guest entered
+- Known limitation: a refresh in flight can briefly overwrite a just-created or cancelled guest until the next refresh. Flow checked by hand in the simulator
+- Details: `context/features/member-sponsorship-spec.md`

@@ -22,6 +22,36 @@ struct ScanResultContentTests {
         #expect(content.headline == headline)
     }
 
+    @Test("An allowed guest pass shows the GUEST badge and its visit day in club time")
+    func allowedGuest() throws {
+        // 00:00 at the club is still the previous day in UTC.
+        let visitDay = try Date("2026-10-12T00:00:00+02:00", strategy: .iso8601)
+        let pass = Pass(
+            id: Demo.passId, memberId: UUID(), kind: .guest(sponsorId: UUID()),
+            validFrom: visitDay, validUntil: visitDay.addingTimeInterval(86_400)
+        )
+
+        let content = try #require(ScanResultContent(.decided(GateVerdict(decision: .allow(pass)), isLogged: true)))
+
+        #expect(content.isGuest)
+        // Formatted in UTC this would read the 11th.
+        let detail = try #require(content.detail)
+        #expect(detail.contains("12"))
+        #expect(!detail.contains("11"))
+    }
+
+    @Test("A member pass or a denied guest pass shows no GUEST badge")
+    func noGuestBadge() throws {
+        let member = Pass(id: Demo.passId, memberId: UUID(), kind: .member, validFrom: validFrom, validUntil: validUntil)
+        let guest = Pass(id: Demo.passId, memberId: UUID(), kind: .guest(sponsorId: UUID()), validFrom: validFrom, validUntil: validUntil)
+
+        let allowedMember = try #require(ScanResultContent(.decided(GateVerdict(decision: .allow(member)), isLogged: true)))
+        let deniedGuest = try #require(ScanResultContent(.decided(GateVerdict(decision: .deny(.revoked, pass: guest)), isLogged: true)))
+
+        #expect(!allowedMember.isGuest)
+        #expect(!deniedGuest.isGuest)
+    }
+
     @Test("A decision that couldn't be logged shows the warning")
     func unloggedDecisionWarns() throws {
         let content = try #require(ScanResultContent(.decided(GateVerdict(decision: .deny(.revoked, pass: nil)), isLogged: false)))

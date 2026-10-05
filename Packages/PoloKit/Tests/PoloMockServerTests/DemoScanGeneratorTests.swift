@@ -21,6 +21,19 @@ struct DemoScanGeneratorTests {
         #expect(pass.id == Demo.passId)
     }
 
+    @Test("The guest scenario is a guest pass sponsored by the seeded member, valid for today's club day")
+    func guestIsAllowedToday() throws {
+        let payload = try generator.payload(for: .guest, at: Demo.now)
+
+        guard case .allow(let pass) = verifier.verify(payload, at: Demo.now, revokedPassIds: revoked) else {
+            Issue.record("Expected the guest scenario to be allowed")
+            return
+        }
+        #expect(pass.kind == .guest(sponsorId: Demo.memberId))
+        #expect(pass.validFrom == Calendar.club.startOfDay(for: Demo.now))
+        #expect(pass.validUntil == pass.validFrom.addingTimeInterval(86_400))
+    }
+
     @Test(
         "Each failure scenario is denied for the reason it simulates",
         arguments: [

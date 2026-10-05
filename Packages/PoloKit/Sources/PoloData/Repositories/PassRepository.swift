@@ -34,22 +34,20 @@ public struct PassRepository: Sendable {
     }
 
     private let api: any APIClient
-    private let deviceKeyStore: any SecureValueStore<Data>
+    private let deviceKey: DeviceKey
     private let cache: any SecureValueStore<CacheEntry>
     private let issuerPublicKey: Curve25519.Signing.PublicKey
     private let fence: SessionFence
 
-    /// - Parameter deviceKeyStore: the raw Curve25519 private key. Must stay on this device —
-    ///   the credential is bound to it, so a copied credential is useless elsewhere.
     public init(
         api: any APIClient,
-        deviceKeyStore: any SecureValueStore<Data>,
+        deviceKey: DeviceKey,
         cache: any SecureValueStore<CacheEntry>,
         fence: SessionFence,
         issuerPublicKey: Curve25519.Signing.PublicKey = ClubKeys.demoIssuerPublicKey
     ) {
         self.api = api
-        self.deviceKeyStore = deviceKeyStore
+        self.deviceKey = deviceKey
         self.cache = cache
         self.issuerPublicKey = issuerPublicKey
         self.fence = fence
@@ -65,11 +63,11 @@ public struct PassRepository: Sendable {
     /// (e.g. it was revoked) — the cache is cleared so the old QR isn't shown.
     public func refresh() async throws(PassError) -> MemberPass? {
         let generation = fence.current()
-        let deviceKey = try loadOrCreateDeviceKey()
+        guard let key = deviceKey.loadOrCreate() else { throw .deviceKeyUnavailable }
         let credential: SignedCredential
         let member: Member
         do {
-            credential = try await api.send(PoloAPI.credential(devicePublicKey: deviceKey.publicKey))
+            credential = try await api.send(PoloAPI.credential(devicePublicKey: key.publicKey))
         } catch .notFound {
             try? cache.delete()
             return nil
@@ -91,29 +89,14 @@ public struct PassRepository: Sendable {
 
     /// Signs QR codes with this device's key. Never creates one: a new key wouldn't match the cached credential.
     public func presenter() throws(PassError) -> PassPresenter {
-        guard let raw = try? deviceKeyStore.load(),
-              let key = try? Curve25519.Signing.PrivateKey(rawRepresentation: raw)
-        else { throw .deviceKeyUnavailable }
-        return PassPresenter(deviceKey: key)
+        guard let presenter = deviceKey.presenter() else { throw .deviceKeyUnavailable }
+        return presenter
     }
 
     /// Sign-out (after `SessionFence.endSession()`): forgets the pass and the device key; the next sign-in binds a new credential to a new key.
     public func clear() {
         try? cache.delete()
-        try? deviceKeyStore.delete()
-    }
-
-    private func loadOrCreateDeviceKey() throws(PassError) -> Curve25519.Signing.PrivateKey {
-        do {
-            if let raw = try deviceKeyStore.load(), let key = try? Curve25519.Signing.PrivateKey(rawRepresentation: raw) {
-                return key
-            }
-            let key = Curve25519.Signing.PrivateKey()
-            try deviceKeyStore.save(key.rawRepresentation)
-            return key
-        } catch {
-            throw .deviceKeyUnavailable
-        }
+        deviceKey.delete()
     }
 
     private func memberPass(credential: SignedCredential, member: Member) throws(PassError) -> MemberPass {

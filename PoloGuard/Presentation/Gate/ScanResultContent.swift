@@ -8,6 +8,8 @@ struct ScanResultContent: Equatable {
     let title: String
     let headline: String
     let detail: String?
+    /// An allowed guest pass: the guard should see the sponsor come in with them.
+    let isGuest: Bool
     /// True when a decision was made but couldn't be written to the scan log.
     let showsLogWarning: Bool
 
@@ -23,8 +25,16 @@ struct ScanResultContent: Equatable {
                 status = .allowed
                 title = "Allowed"
                 headline = "\(pass.kind.label) · \(pass.shortId)"
-                detail = "Valid until \(pass.validUntil.formatted(date: .abbreviated, time: .omitted))"
+                switch pass.kind {
+                case .member:
+                    isGuest = false
+                    detail = "Valid until \(pass.validUntil.formatted(date: .abbreviated, time: .omitted))"
+                case .guest:
+                    isGuest = true
+                    detail = "Visit date \(pass.validFrom.formatted(Self.clubDay)) · arrives with their sponsor"
+                }
             case .deny(let reason, _):
+                isGuest = false
                 status = .denied
                 title = "Denied"
                 headline = reason.title
@@ -35,10 +45,18 @@ struct ScanResultContent: Equatable {
             title = "Can't verify"
             headline = "Pass data unavailable"
             detail = "The device couldn't read its revocation list or scan log. Don't admit — scan again."
+            isGuest = false
             // No decision, so nothing was meant to be logged.
             showsLogWarning = false
         }
     }
+
+    /// A guest pass covers one club day; shown in club time so it never reads as the day before.
+    private static let clubDay: Date.FormatStyle = {
+        var style = Date.FormatStyle(date: .complete, time: .omitted)
+        style.timeZone = ClubEvent.clubTimeZone
+        return style
+    }()
 
     /// When and where the pass was already let in — what the guard needs to question the holder.
     static func enteredLine(_ entry: ScanEvent) -> String {
