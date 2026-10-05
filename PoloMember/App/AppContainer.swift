@@ -9,6 +9,7 @@ final class AppContainer {
     let auth: AuthSession
     let consent: ConsentRepository
     let passes: PassRepository
+    let sponsorships: SponsorshipRepository
     let events: EventRepository
     let announcements: AnnouncementRepository
     /// Ended on sign-out, so a refresh still in flight can't write the old session's data back into a cache.
@@ -46,10 +47,19 @@ final class AppContainer {
         self.sessionFence = sessionFence
         consent = ConsentRepository(api: api)
         consentCache = KeychainValueStore<ConsentRecord>(service: service, account: "consent")
+        // One key binds the member's pass and the guest passes they sponsor.
+        let deviceKey = DeviceKey(store: KeychainValueStore<Data>(service: service, account: "device-key"))
         passes = PassRepository(
             api: api,
-            deviceKeyStore: KeychainValueStore<Data>(service: service, account: "device-key"),
+            deviceKey: deviceKey,
             cache: KeychainValueStore<PassRepository.CacheEntry>(service: service, account: "pass"),
+            fence: sessionFence
+        )
+        // Guest names are personal data: the Keychain, like the member's pass.
+        sponsorships = SponsorshipRepository(
+            api: api,
+            deviceKey: deviceKey,
+            cache: KeychainValueStore<SponsorshipRepository.CacheEntry>(service: service, account: "guests"),
             fence: sessionFence
         )
         // Neither is personal data, so plain files rather than the Keychain.

@@ -1,18 +1,34 @@
-# Current Feature
+# Current Feature: Member Sponsorship
 
 ## Status
 
 <!-- Not Started|In Progress|Completed -->
 
-Not Started
+In Progress
 
 ## Goals
 
 <!-- Goals & requirements -->
 
+- A member can sponsor a guest by entering the guest's name and a visit date (today or later, within a bounded horizon). The server issues a guest pass valid for that club day only (`Africa/Johannesburg`, 00:00–24:00)
+- Monthly limit: at most 4 active guest passes per member per calendar month of the visit date (club time zone). The server enforces it; the client shows the slots remaining ("2 of 4 left in October")
+- The guest credential is bound to the **sponsor's** device key (`PassKind.guest(sponsorId:)`, `sid` claim). The sponsor shows the guest's rotating QR from their own phone on the visit day, in a new **Guests** tab (allowance header, guest list, tap → rotating QR)
+- A member can cancel an upcoming guest pass: the server revokes it, so PoloGuard denies it after a revocation sync, and the slot frees up
+- The guest list (upcoming + today) is cached offline like the member pass, so a guest's QR works at the gate without signal. It is cleared on sign-out behind the `SessionFence`
+- PoloGuard: no verifier change (validity and revocation checks cover guest passes); the ALLOW screen gets a gold GUEST badge + visit date from the claims, no names (verify with `DemoScanGenerator` or a guest scenario)
+- Unit tests: mock server sponsorship routes (limit, date bounds, cancel → revocation, credential issue), DTO → domain mapping, repository (cache, 4xx mapping, sign-out fence), and the sponsorship view model (form validation, limit reached, cancel, offline)
+
 ## Notes
 
 <!-- Any extra notes -->
+
+- Scope agreed on 2026-10-05: the slim version. **Not included:** invite links or a guest's own app, Wallet for guest passes, a static shareable QR, guest phone or ID number. The guest arrives with the sponsor
+- POPIA minimality: only the guest's name (for display in the sponsor's app) and the visit date. The member enters it under the existing `accessControl` consent; no new purpose. The name is never logged
+- Guest `Pass.memberId`: the guest isn't a member, so use a server-generated guest id. `sponsorId` = member id. No names go into the credential claims; the wire format is unchanged
+- Mock server today: `/passes/credential` returns only the member's `.member` pass, and `MockServer` holds `passes` + append-only `revocations`. Proposed routes: `GET /sponsorships` (guests + month allowance), `POST /sponsorships` (name, date, device key → guest pass + credential), `DELETE /sponsorships/{id}` (revoke). 409/422 codes for limit reached or a bad date
+- Each app runs its own in-process mock server, so a guest pass issued in PoloMember isn't known to PoloGuard's server (same as feature 9). The guard side verifies offline from the signature anyway; a cancel reaching the guard is demoable only via a guard-side scenario
+- Decisions settled 2026-10-05 (spec "Decisions"): Guests tab; guest name + date only (design prompt's ID/plate/checkbox dropped); guard shows GUEST badge + date, no "Sponsored by"; guest credentials from both POST and GET, server wins; Keychain cache; limit by visit-date month, cancel only before the visit day
+- Details: `context/features/member-sponsorship-spec.md`
 
 ## History
 

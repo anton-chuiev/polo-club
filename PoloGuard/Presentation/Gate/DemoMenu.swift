@@ -59,6 +59,7 @@ private extension DemoScanGenerator.Scenario {
     var title: String {
         switch self {
         case .valid: "Valid member pass"
+        case .guest: "Guest pass (today)"
         case .screenshot: "Screenshot (old code)"
         case .forgedIssuer: "Forged pass"
         case .otherDevice: "Copied to another phone"

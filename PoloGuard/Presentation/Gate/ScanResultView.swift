@@ -31,7 +31,12 @@ struct ScanResultView: View {
 
     private var details: some View {
         VStack(alignment: .leading, spacing: PoloSpacing.m) {
-            StatusChip(content.status)
+            HStack(spacing: PoloSpacing.s) {
+                StatusChip(content.status)
+                if content.isGuest {
+                    guestBadge
+                }
+            }
             Text(content.headline)
                 .font(PoloFont.title)
             if let detail = content.detail {
@@ -52,6 +57,16 @@ struct ScanResultView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    /// Brass, as on the member's guest list — the guard tells a guest from a member at a glance.
+    private var guestBadge: some View {
+        Label("GUEST", systemImage: "person.badge.plus")
+            .font(PoloFont.caption.weight(.bold))
+            .foregroundStyle(PoloColor.onAccent)
+            .padding(.horizontal, PoloSpacing.m)
+            .padding(.vertical, PoloSpacing.xs + PoloSpacing.xxs)
+            .background(PoloColor.accent, in: Capsule())
+    }
+
     private var isAllowed: Bool {
         content.status == .allowed
     }
@@ -59,6 +74,14 @@ struct ScanResultView: View {
 
 #Preview("Allowed") {
     let pass = Pass(id: UUID(), memberId: UUID(), kind: .member, validFrom: .now, validUntil: .now.addingTimeInterval(86_400 * 90))
+    if let content = ScanResultContent(.decided(GateVerdict(decision: .allow(pass)), isLogged: true)) {
+        ScanResultView(content: content) {}
+    }
+}
+
+#Preview("Guest") {
+    let today = Calendar.club.startOfDay(for: .now)
+    let pass = Pass(id: UUID(), memberId: UUID(), kind: .guest(sponsorId: UUID()), validFrom: today, validUntil: today.addingTimeInterval(86_400))
     if let content = ScanResultContent(.decided(GateVerdict(decision: .allow(pass)), isLogged: true)) {
         ScanResultView(content: content) {}
     }

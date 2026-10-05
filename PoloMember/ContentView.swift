@@ -23,6 +23,7 @@ struct ContentView: View {
                     passViewModel: coordinator.makePassViewModel(),
                     scheduleViewModel: coordinator.makeScheduleViewModel(),
                     updatesViewModel: coordinator.updatesViewModel(),
+                    guestsViewModel: coordinator.makeGuestsViewModel(),
                     router: coordinator.router,
                     actions: menuActions
                 )

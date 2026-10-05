@@ -85,6 +85,19 @@ final class AppCoordinator {
         )
     }
 
+    func makeGuestsViewModel() -> GuestsViewModel {
+        let sponsorships = container.sponsorships
+        return GuestsViewModel(
+            cached: sponsorships.cachedGuests(),
+            refresh: { () throws(SponsorshipError) in try await sponsorships.refresh() },
+            sponsor: { name, date throws(SponsorshipError) in try await sponsorships.sponsor(guestName: name, visitDate: date) },
+            cancel: { id throws(SponsorshipError) in try await sponsorships.cancel(id) },
+            // Same key as the member's pass; a missing one means no code until the next refresh re-binds the credentials.
+            makeCode: { credential, date in try? sponsorships.presenter().qrPayload(for: credential, at: date) },
+            onUnauthorized: { [weak self] in await self?.signOut() }
+        )
+    }
+
     /// The Updates feed for this session, created on first use.
     func updatesViewModel() -> UpdatesViewModel {
         if let updates { return updates }
@@ -132,6 +145,7 @@ final class AppCoordinator {
         try? container.sessionStore.delete()
         try? container.consentCache.delete()
         container.passes.clear()
+        container.sponsorships.clear()
         container.wallet.removeAll()
         container.events.clear()
         container.calendar.removeAll()

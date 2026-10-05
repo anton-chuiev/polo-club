@@ -5,6 +5,7 @@ struct MainTabView: View {
     let passViewModel: PassViewModel
     let scheduleViewModel: ScheduleViewModel
     let updatesViewModel: UpdatesViewModel
+    let guestsViewModel: GuestsViewModel
     @Bindable var router: HomeRouter
     let actions: MemberMenuActions
 
@@ -20,6 +21,9 @@ struct MainTabView: View {
                 .tabItem { Label("Updates", systemImage: "megaphone") }
                 .tag(HomeRouter.Tab.updates)
                 .badge(updatesViewModel.unreadCount)
+            GuestsView(viewModel: guestsViewModel, actions: actions)
+                .tabItem { Label("Guests", systemImage: "person.2") }
+                .tag(HomeRouter.Tab.guests)
         }
         // Tabs load lazily: without this the badge stays empty until the member opens Updates.
         .task { await updatesViewModel.refresh() }
