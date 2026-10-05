@@ -24,7 +24,7 @@ package struct ScanEventDTO: Codable, Sendable {
     package let decision: String
     package let denyReason: String?
 
-    init(_ event: ScanEvent) {
+    package init(_ event: ScanEvent) {
         id = event.id
         passId = event.passId
         gateId = event.gateId

@@ -8,7 +8,6 @@ import Testing
 struct ConsentViewModelTests {
     static let policy = ConsentPolicy(version: 2, items: [
         .init(purpose: .accessControl, title: "Club access", summary: "", isRequired: true),
-        .init(purpose: .photo, title: "Photo", summary: "", isRequired: false),
         .init(purpose: .clubUpdates, title: "Updates", summary: "", isRequired: false),
     ])
 
@@ -20,7 +19,7 @@ struct ConsentViewModelTests {
 
     @Test("A member without a current consent sees the policy with nothing ticked")
     func showsPolicyWithNothingGranted() async {
-        let stale = Self.record(version: 1, [.accessControl, .photo])
+        let stale = Self.record(version: 1, [.accessControl, .clubUpdates])
         let viewModel = makeViewModel(load: { () throws(APIError) in (Self.policy, stale) })
 
         await viewModel.loadPolicy()
@@ -33,7 +32,7 @@ struct ConsentViewModelTests {
     @Test("A member who already agreed to the current version goes straight on")
     func skipsWhenAlreadySatisfied() async {
         var accepted: [ConsentRecord] = []
-        let record = Self.record([.accessControl, .photo])
+        let record = Self.record([.accessControl, .clubUpdates])
         let viewModel = makeViewModel(load: { () throws(APIError) in (Self.policy, record) }, onAccepted: { accepted.append($0) })
 
         await viewModel.loadPolicy()
@@ -70,7 +69,7 @@ struct ConsentViewModelTests {
     func requiresRequiredPurposes() async {
         let viewModel = await loadedViewModel()
 
-        viewModel.setGranted(.photo, true)
+        viewModel.setGranted(.clubUpdates, true)
         #expect(!viewModel.canAccept)
 
         viewModel.setGranted(.accessControl, true)
@@ -110,7 +109,7 @@ struct ConsentViewModelTests {
             calls += 1
             return Self.record()
         })
-        viewModel.setGranted(.photo, true)
+        viewModel.setGranted(.clubUpdates, true)
 
         await viewModel.agree()
 
@@ -119,7 +118,7 @@ struct ConsentViewModelTests {
 
     @Test(
         "A failed agree keeps the policy and shows why",
-        arguments: [(APIError.offline, ConsentError.offline), (.server(status: 422, code: "consent_required_missing"), .unavailable)]
+        arguments: [(APIError.offline, ConsentError.offline), (.server(status: 500, code: nil), .unavailable)]
     )
     func agreeFailure(error: APIError, expected: ConsentError) async {
         let viewModel = await loadedViewModel(accept: { _, _ throws(APIError) in throw error })

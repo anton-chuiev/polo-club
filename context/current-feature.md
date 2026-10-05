@@ -107,3 +107,10 @@ PoloMember gets a Guests tab: sponsor a guest by name and visit date (limit 4 pe
 - Pass and guest credentials share one device key created under a lock, so two first refreshes can't orphan a credential. Statuses Upcoming/Today/Past — the server can't know if a guest entered
 - Known limitation: a refresh in flight can briefly overwrite a just-created or cancelled guest until the next refresh. Flow checked by hand in the simulator
 - Details: `context/features/member-sponsorship-spec.md`
+
+### 2026-10-05 — Member Privacy — Completed
+PoloMember gets a Privacy sheet in the More menu: recorded consent, optional purposes saved immediately, data export shared via `ShareLink`, withdrawal of club access and account deletion — all online only. PoloKit: append-only consent history, `GET /members/me/export`, `DELETE /members/me`, `AccountRepository`; policy v2 without `vehiclePlates`/`photo`. 16 new PoloKit tests (240 total) + 23 PoloMember test functions.
+- Withdrawal ≠ deletion: a `PUT` without `accessControl` is recorded, revokes the pass and unfinished guest passes; agreeing again issues a fresh pass (a lost-card revocation isn't replaced). Deletion erases the member and keeps gate scans (pass id only)
+- Export is built on the server and passed through unparsed; the file gets complete protection and is removed when the sheet closes and on sign-out. Records drop unknown purposes, so a cached v1 consent still opens the app offline
+- Without the `clubUpdates` consent, delivered notifications are removed and foreground banners suppressed. Flows checked by hand in the simulator
+- Details: `context/features/member-privacy-spec.md`

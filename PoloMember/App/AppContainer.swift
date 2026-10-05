@@ -8,6 +8,9 @@ final class AppContainer {
     let api: any APIClient
     let auth: AuthSession
     let consent: ConsentRepository
+    let account: AccountRepository
+    /// The data export waiting to be shared — personal data, removed when the privacy screen closes and on sign-out.
+    let dataExport = DataExportFile.standard
     let passes: PassRepository
     let sponsorships: SponsorshipRepository
     let events: EventRepository
@@ -46,6 +49,7 @@ final class AppContainer {
         self.api = api
         self.sessionFence = sessionFence
         consent = ConsentRepository(api: api)
+        account = AccountRepository(api: api)
         consentCache = KeychainValueStore<ConsentRecord>(service: service, account: "consent")
         // One key binds the member's pass and the guest passes they sponsor.
         let deviceKey = DeviceKey(store: KeychainValueStore<Data>(service: service, account: "device-key"))

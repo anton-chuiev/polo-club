@@ -4,8 +4,6 @@ import Foundation
 public enum ConsentPurpose: String, CaseIterable, Hashable, Codable, Sendable {
     /// Issuing the digital pass and logging gate scans — the club can't admit a member without it.
     case accessControl
-    case vehiclePlates
-    case photo
     case clubUpdates
 }
 
@@ -45,7 +43,8 @@ public struct ConsentPolicy: Hashable, Sendable {
     }
 }
 
-/// One recorded agreement. Codable so the app can keep the latest one for an offline launch.
+/// One recorded choice — an agreement, or a withdrawal when a required purpose is missing.
+/// Codable so the app can keep the latest accepted one for an offline launch.
 public struct ConsentRecord: Hashable, Codable, Sendable {
     public let version: Int
     public let grantedPurposes: Set<ConsentPurpose>
@@ -55,5 +54,27 @@ public struct ConsentRecord: Hashable, Codable, Sendable {
         self.version = version
         self.grantedPurposes = grantedPurposes
         self.recordedAt = recordedAt
+    }
+}
+
+extension ConsentRecord {
+    private enum CodingKeys: String, CodingKey {
+        case version, grantedPurposes, recordedAt
+    }
+
+    /// Tolerant reader: a purpose this build doesn't know (e.g. one a later policy version dropped) is skipped,
+    /// so an older saved record still opens the app offline until the new version is checked online.
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        version = try container.decode(Int.self, forKey: .version)
+        grantedPurposes = ConsentPurpose.known(try container.decode([String].self, forKey: .grantedPurposes))
+        recordedAt = try container.decode(Date.self, forKey: .recordedAt)
+    }
+}
+
+extension ConsentPurpose {
+    /// The purposes among `rawValues` this build knows; the rest are dropped.
+    public static func known(_ rawValues: [String]) -> Set<ConsentPurpose> {
+        Set(rawValues.compactMap(ConsentPurpose.init(rawValue:)))
     }
 }

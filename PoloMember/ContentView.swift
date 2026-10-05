@@ -24,6 +24,7 @@ struct ContentView: View {
                     scheduleViewModel: coordinator.makeScheduleViewModel(),
                     updatesViewModel: coordinator.updatesViewModel(),
                     guestsViewModel: coordinator.makeGuestsViewModel(),
+                    makePrivacyViewModel: coordinator.makePrivacyViewModel,
                     router: coordinator.router,
                     actions: menuActions
                 )
@@ -42,11 +43,17 @@ struct ContentView: View {
         #if DEBUG
         MemberMenuActions(
             signOut: { await coordinator.signOut() },
+            openPrivacy: { coordinator.router.isPrivacyPresented = true },
             publishNewPolicy: { await coordinator.publishNewConsentPolicy() },
             revokePass: { await coordinator.revokePass($0) }
         )
         #else
-        MemberMenuActions(signOut: { await coordinator.signOut() }, publishNewPolicy: nil, revokePass: nil)
+        MemberMenuActions(
+            signOut: { await coordinator.signOut() },
+            openPrivacy: { coordinator.router.isPrivacyPresented = true },
+            publishNewPolicy: nil,
+            revokePass: nil
+        )
         #endif
     }
 }

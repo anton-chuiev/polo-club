@@ -49,6 +49,8 @@ extension MockServer {
         case ("POST", "/guard/session"): guardSession(request)
         case ("POST", "/auth/refresh"): refresh(request)
         case ("GET", "/members/me"): withMember(request) { me(memberId: $0) }
+        case ("DELETE", "/members/me"): withMember(request) { deleteAccount(memberId: $0) }
+        case ("GET", "/members/me/export"): withMember(request) { exportData(memberId: $0) }
         case ("POST", "/passes/credential"): withMember(request) { credential(request, memberId: $0) }
         case ("GET", "/events"): withMember(request) { _ in upcomingEvents() }
         case ("GET", "/announcements"): withMember(request) { _ in latestAnnouncements() }
@@ -148,30 +150,6 @@ extension MockServer {
         .encoding(announcements.sorted { $0.publishedAt > $1.publishedAt }.map(AnnouncementDTO.init))
     }
 
-    // MARK: - Consent
-
-    private func consent(memberId: UUID) -> MockResponse {
-        guard let record = consents[memberId] else {
-            return .error(status: 404, code: "consent_not_found", message: "No consent recorded yet.")
-        }
-        return .encoding(ConsentRecordDTO(record))
-    }
-
-    private func acceptConsent(_ request: MockRequest, memberId: UUID) -> MockResponse {
-        guard let body = decode(ConsentAcceptRequestDTO.self, from: request),
-              let purposes = try? body.purposes()
-        else { return .badRequest }
-        guard body.version == consentPolicy.version else {
-            return .error(status: 409, code: "consent_version_outdated", message: "The consent policy has changed.")
-        }
-        guard consentPolicy.requiredPurposes.isSubset(of: purposes) else {
-            return .error(status: 422, code: "consent_required_missing", message: "Required purposes weren't granted.")
-        }
-        let record = ConsentRecord(version: body.version, grantedPurposes: purposes, recordedAt: Date())
-        consents[memberId] = record
-        return .encoding(ConsentRecordDTO(record))
-    }
-
     // MARK: - Sponsorship
 
     /// The member's guests from the start of this club month on — what the month's allowance is counted from —
@@ -237,7 +215,7 @@ extension MockServer {
         return .noContent
     }
 
-    private func activeSponsorships(of memberId: UUID) -> [Sponsorship] {
+    func activeSponsorships(of memberId: UUID) -> [Sponsorship] {
         sponsorships.filter { $0.sponsorId == memberId && !$0.isCancelled }.map(\.sponsorship)
     }
 
@@ -313,13 +291,13 @@ extension MockServer {
         }
     }
 
-    private func decode<T: Decodable>(_ type: T.Type, from request: MockRequest) -> T? {
+    func decode<T: Decodable>(_ type: T.Type, from request: MockRequest) -> T? {
         guard let body = request.body else { return nil }
         return try? JSONCoding.decoder.decode(T.self, from: body)
     }
 }
 
-private extension MockResponse {
+extension MockResponse {
     static let badRequest = MockResponse.error(status: 400, code: "bad_request", message: "The request body is invalid.")
     static let unauthorized = MockResponse.error(status: 401, code: "unauthorized", message: "Sign in to continue.")
     static let forbidden = MockResponse.error(status: 403, code: "forbidden", message: "Not available for this account.")

@@ -28,7 +28,7 @@ struct UpdatesView: View {
             }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    MoreMenu(onSignOut: actions.signOut)
+                    MoreMenu(onPrivacy: actions.openPrivacy, onSignOut: actions.signOut)
                 }
             }
             .sheet(item: $viewModel.eventToAdd) { event in

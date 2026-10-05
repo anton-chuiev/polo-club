@@ -101,7 +101,7 @@ struct ConsentView: View {
             load: { () throws(APIError) in
                 (ConsentPolicy(version: 1, items: [
                     .init(purpose: .accessControl, title: "Club access", summary: "Issues your pass and logs gate scans.", isRequired: true),
-                    .init(purpose: .photo, title: "Profile photo", summary: "Shown on your pass.", isRequired: false),
+                    .init(purpose: .clubUpdates, title: "Club updates", summary: "Match and club news.", isRequired: false),
                 ]), nil)
             },
             accept: { _, _ throws(APIError) in throw .offline },

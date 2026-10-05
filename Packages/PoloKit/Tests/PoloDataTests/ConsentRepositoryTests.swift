@@ -13,7 +13,7 @@ struct ConsentRepositoryTests {
             MockResponse(status: 200, json: #"""
             {"version":3,"items":[
               {"purpose":"accessControl","title":"Club access","summary":"Pass and gate log.","required":true},
-              {"purpose":"photo","title":"Photo","summary":"On your pass.","required":false}
+              {"purpose":"clubUpdates","title":"Updates","summary":"Club news.","required":false}
             ]}
             """#)
         }
@@ -22,7 +22,7 @@ struct ConsentRepositoryTests {
 
         #expect(policy == ConsentPolicy(version: 3, items: [
             .init(purpose: .accessControl, title: "Club access", summary: "Pass and gate log.", isRequired: true),
-            .init(purpose: .photo, title: "Photo", summary: "On your pass.", isRequired: false),
+            .init(purpose: .clubUpdates, title: "Updates", summary: "Club news.", isRequired: false),
         ]))
         #expect(await stub.request?.path == "/consent/policy")
     }
@@ -49,6 +49,17 @@ struct ConsentRepositoryTests {
             grantedPurposes: [.accessControl, .clubUpdates],
             recordedAt: ISO8601DateFormatter().date(from: "2026-10-03T10:00:00Z")!
         ))
+    }
+
+    @Test("A record keeps the purposes this app knows, so an older version's record still reads")
+    func recordDropsUnknownPurposes() async throws {
+        let stub = StubbedClient { _ in
+            MockResponse(status: 200, json: #"{"version":1,"grantedPurposes":["accessControl","photo"],"recordedAt":"2026-10-03T10:00:00Z"}"#)
+        }
+
+        let record = try await ConsentRepository(api: stub.client).record()
+
+        #expect(record?.grantedPurposes == [.accessControl])
     }
 
     @Test("A 404 means the member hasn't agreed to anything yet")
