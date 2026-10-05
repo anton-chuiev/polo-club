@@ -7,6 +7,7 @@ import SwiftUI
 struct AnnouncementDetailView: View {
     let viewModel: UpdatesViewModel
     let announcement: Announcement
+    @ScaledMetric(relativeTo: .largeTitle) private var heroIconSize = 56
 
     var body: some View {
         ScrollView {
@@ -43,12 +44,12 @@ struct AnnouncementDetailView: View {
 
     /// Stands in for a hero image: the mock club has no images, so the category colour and symbol carry it.
     private var header: some View {
-        RoundedRectangle(cornerRadius: PoloRadius.card, style: .continuous)
+        RoundedRectangle(cornerRadius: PoloRadius.card)
             .fill(announcement.category.color.gradient)
             .frame(height: 140)
             .overlay {
                 Image(systemName: announcement.category.systemImage)
-                    .font(.system(size: 56))
+                    .font(.system(size: heroIconSize))
                     .foregroundStyle(.white.opacity(0.9))
             }
             .accessibilityHidden(true)

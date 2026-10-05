@@ -26,7 +26,6 @@ struct PrivacyView: View {
                     isPresented: $viewModel.isShowingActionError,
                     presenting: viewModel.actionError
                 ) { _ in
-                    Button("OK", role: .cancel) {}
                 } message: { error in
                     Text(error.localizedDescription)
                 }

@@ -13,7 +13,7 @@ public struct GlassCard<Content: View>: View {
     public var body: some View {
         content
             .padding(padding)
-            .glassBackground(in: RoundedRectangle(cornerRadius: PoloRadius.card, style: .continuous))
+            .glassBackground(in: RoundedRectangle(cornerRadius: PoloRadius.card))
     }
 }
 

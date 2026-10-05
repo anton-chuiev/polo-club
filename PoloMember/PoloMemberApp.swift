@@ -5,6 +5,7 @@
 //  Created by Anton Chuev on 03.10.2026.
 //
 
+import PoloDesign
 import SwiftUI
 
 @main
@@ -15,6 +16,8 @@ struct PoloMemberApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView(coordinator: appDelegate.coordinator)
+                // Club green for tabs, toolbar items and links instead of the system blue.
+                .tint(PoloColor.primary)
         }
     }
 }

@@ -27,6 +27,7 @@ struct ScanResultView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(isAllowed ? PoloColor.allow : PoloColor.deny)
         .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("scanResult.verdict")
     }
 
     private var details: some View {
@@ -52,6 +53,7 @@ struct ScanResultView: View {
             Spacer(minLength: PoloSpacing.l)
             Button("Next scan", action: onNext)
                 .buttonStyle(PoloButtonStyle(.primary, size: .large))
+                .accessibilityIdentifier("scanResult.next")
         }
         .padding(PoloSpacing.xl)
         .frame(maxWidth: .infinity, alignment: .leading)

@@ -28,9 +28,14 @@ final class AppContainer {
     let restoredSession: MemberSession?
 
     /// The demo backend. Sessions hold it weakly, so the container keeps it alive.
-    private let server = MockServer(latency: .milliseconds(300))
+    private let server = MockServer(latency: AppContainer.serverLatency)
 
     init() {
+        #if DEBUG
+        if UITestLaunch.isActive {
+            UITestLaunch.eraseAppData()
+        }
+        #endif
         let service = "com.antonchuiev.poloclub.polomember"
         let sessionStore = KeychainValueStore<MemberSession>(service: service, account: "member-session")
         // An unreadable item is treated as signed out; the member simply signs in again.
@@ -87,6 +92,14 @@ final class AppContainer {
         await server.revoke(passId: passId)
     }
     #endif
+
+    /// Simulated round trip, so loading states are visible in the demo; UI tests skip it.
+    private static var serverLatency: Duration {
+        #if DEBUG
+        if UITestLaunch.isActive { return .zero }
+        #endif
+        return .milliseconds(300)
+    }
 
     /// Keeps the Keychain copy in step with `AuthSession`, including token pairs rotated by a refresh.
     /// Sign-in saves the full session (with the member id) first; here only the tokens change.

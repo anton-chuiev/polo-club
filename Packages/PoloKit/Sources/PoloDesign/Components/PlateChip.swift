@@ -9,7 +9,7 @@ public struct PlateChip: View {
     }
 
     public var body: some View {
-        let shape = RoundedRectangle(cornerRadius: PoloRadius.chip, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: PoloRadius.chip)
         Text(plate)
             .font(PoloFont.plate)
             .foregroundStyle(.black)

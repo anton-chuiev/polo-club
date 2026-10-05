@@ -61,7 +61,7 @@ final class UpdatesViewModel {
     }
 
     var unreadCount: Int {
-        announcements.filter(isUnread).count
+        announcements.count(where: isUnread)
     }
 
     /// What "2 h ago" is measured against.

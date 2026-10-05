@@ -39,7 +39,7 @@ private struct StyledButton: View {
     @Environment(\.isEnabled) private var isEnabled
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: PoloRadius.button, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: PoloRadius.button)
         configuration.label
             .font(size == .large ? PoloFont.title : PoloFont.headline)
             .foregroundStyle(kind == .primary ? PoloColor.onPrimary : PoloColor.primary)

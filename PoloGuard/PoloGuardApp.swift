@@ -5,6 +5,7 @@
 //  Created by Anton Chuev on 03.10.2026.
 //
 
+import PoloDesign
 import SwiftUI
 
 @main
@@ -23,6 +24,7 @@ struct PoloGuardApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView(coordinator: coordinator)
+                .tint(PoloColor.primary)
         }
     }
 }

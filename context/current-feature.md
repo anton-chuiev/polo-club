@@ -114,3 +114,10 @@ PoloMember gets a Privacy sheet in the More menu: recorded consent, optional pur
 - Export is built on the server and passed through unparsed; the file gets complete protection and is removed when the sheet closes and on sign-out. Records drop unknown purposes, so a cached v1 consent still opens the app offline
 - Without the `clubUpdates` consent, delivered notifications are removed and foreground banners suppressed. Flows checked by hand in the simulator
 - Details: `context/features/member-privacy-spec.md`
+
+### 2026-10-05 — UI Tests & Polish — Completed
+XCUITest smoke flows for both apps (guard sign-in → simulated scan → log → sign-out; member OTP → consent → every tab → sign-out) on a clean install via a DEBUG `-uiTesting` launch argument, plus a `swiftui-pro` polish pass over every screen checked on iOS 26 and 18. No new PoloKit tests (240 total) + 1 UI test per app.
+- `UITestLaunch` (PoloData) erases Keychain, Application Support, temp and `UserDefaults` before any store opens and zeroes mock latency; a `.combine`d accessibility element is found with `descendants(matching: .any)`, not `otherElements`
+- Gate controls forced dark over the camera (unreadable on the iOS 17–18 material), club tint app-wide, category tags no longer brass/amber text on cream, dialogs attached to their triggers
+- Deferred: splitting computed `some View` properties into their own view files (skill rule, refactor across most screens)
+- Details: `context/features/ui-tests-polish-spec.md`

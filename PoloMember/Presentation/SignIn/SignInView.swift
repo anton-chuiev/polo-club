@@ -4,6 +4,7 @@ import SwiftUI
 
 struct SignInView: View {
     @State private var viewModel: SignInViewModel
+    @ScaledMetric(relativeTo: .largeTitle) private var heroIconSize = 56
 
     init(viewModel: SignInViewModel) {
         _viewModel = State(initialValue: viewModel)
@@ -43,7 +44,7 @@ struct SignInView: View {
     private var header: some View {
         VStack(spacing: PoloSpacing.s) {
             Image(systemName: "figure.equestrian.sports")
-                .font(.system(size: 56))
+                .font(.system(size: heroIconSize))
                 .foregroundStyle(PoloColor.primary)
                 .accessibilityHidden(true)
             Text("PoloClub")

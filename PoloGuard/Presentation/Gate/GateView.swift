@@ -65,18 +65,23 @@ struct GateView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Scan log", systemImage: "list.bullet.rectangle") { isShowingScanLog = true }
+                        .accessibilityIdentifier("gate.scanLog")
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Sign out") { isConfirmingSignOut = true }
+                        .accessibilityIdentifier("gate.signOut")
+                        // Signing in needs the network, so an accidental sign-out while offline would stop the gate scanning.
+                        .confirmationDialog("Sign out of \(viewModel.gateId)?", isPresented: $isConfirmingSignOut, titleVisibility: .visible) {
+                            Button("Sign out", role: .destructive) { Task { await onSignOut() } }
+                        } message: {
+                            Text("Signing in again needs a connection.")
+                        }
                 }
             }
-            // Signing in needs the network, so an accidental sign-out while offline would stop the gate scanning.
-            .confirmationDialog("Sign out of \(viewModel.gateId)?", isPresented: $isConfirmingSignOut, titleVisibility: .visible) {
-                Button("Sign out", role: .destructive) { Task { await onSignOut() } }
-            } message: {
-                Text("Signing in again needs a connection.")
-            }
         }
+        // The camera feed behind the banner and controls is always dark; in light mode their dark text was unreadable
+        // on the iOS 17–18 material.
+        .environment(\.colorScheme, .dark)
     }
 
     @ViewBuilder

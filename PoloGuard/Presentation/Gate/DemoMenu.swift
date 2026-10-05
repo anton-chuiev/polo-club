@@ -41,6 +41,7 @@ struct DemoMenu: View {
             Label("Demo", systemImage: "wand.and.stars")
         }
         .buttonStyle(.poloSecondary)
+        .accessibilityIdentifier("gate.demoMenu")
         // The server outlives this view (sign-out and back in), so its state is read, not assumed.
         .task { isServerOffline = await demo.isServerOffline() }
     }

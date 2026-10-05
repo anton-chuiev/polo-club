@@ -24,6 +24,7 @@ struct MoreMenu: View {
             Button("Sign out", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
                 isConfirmingSignOut = true
             }
+            .accessibilityIdentifier("more.signOut")
             if !demoItems.isEmpty {
                 Section("Demo") {
                     ForEach(demoItems) { item in
@@ -36,6 +37,7 @@ struct MoreMenu: View {
         } label: {
             Label("More", systemImage: "ellipsis.circle")
         }
+        .accessibilityIdentifier("more.menu")
         .confirmationDialog("Sign out?", isPresented: $isConfirmingSignOut, titleVisibility: .visible) {
             Button("Sign out", role: .destructive) { Task { await onSignOut() } }
         } message: {
