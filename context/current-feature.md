@@ -4,29 +4,15 @@
 
 <!-- Not Started|In Progress|Completed -->
 
-In Progress
+Not Started
 
 ## Goals
 
 <!-- Goals & requirements -->
 
-Pass QR walkthrough — one learning doc (EN + RU) that follows a single pass end to end, line by line:
-
-- Server issues a device-bound credential (`DeviceKey` → `PassRepository.refresh` → `/passes/credential` → `PassIssuer`)
-- Member app signs and renders the QR every 30 s (`ReadyPassView` → `PassViewModel.code(at:)` → `PassPresenter` → `PresentationToken` → `QRCodeGenerator`)
-- Guard app reads and decides (`QRScannerView` → `DataScannerView` → `GateViewModel.handleScan` → `GateDecision` → `PassVerifier`) and logs the scan
-- Linked as topic 14 from both learning READMEs; docs only, no code changes
-- Walkthrough ends with "Questions & limitations": why the member app holds the issuer key, `PC1` versioning and rollout, trusting the guard's clock
-- `swiftui-architecture.md`: Q12 expanded (keyed cache, `@ObservationIgnored`), Q7 caveat on `for: UUID.self`, new Q14–17 (closure injection vs repository protocols + a coordinator delegate, `AppCoordinator` scope and growth, `.task(id: route)`, `let` vs `@State` + local `@Bindable`)
-- `passkit-wallet.md`: the short "What a real implementation would do" became a full "How it would work in production" section (`.pkpass` anatomy, server-side signing, Wallet web service + push, a real `WalletService`, Wallet vs the rotating QR, checklist), new Q11 (one pass, two channels: why Wallet next to the app and three options for the club)
-- New topic 15 `pivot-events-venues.md` (EN + RU): thought experiment on turning the club into a chain of event venues — security model flip, contextual credential, keys/revocations, app changes, POPIA, stays/changes/new
-- `popia-privacy.md`: new "POPIA in five minutes" section (what it is, the eight conditions mapped to PoloClub, marketing opt-in, penalties, lawful bases beyond consent) and Q13–15 (lawful bases, a 30-second pitch, POPIA vs GDPR)
-
 ## Notes
 
 <!-- Any extra notes -->
-
-- `path:line` references checked against `main` on 2026-10-06
 
 ## History
 
@@ -141,3 +127,9 @@ Interview-prep docs in `docs/learning/en` and `docs/learning/ru` (same structure
 - Every `path:line` checked against the source line; short paths that matched files in both apps were made full. Apple claims rechecked where new (Secure Enclave: P-256 + ML-KEM/ML-DSA, no Curve25519)
 - Line references are a snapshot of `main` on 2026-10-05
 - Details: `context/features/learning-docs-spec.md`
+
+### 2026-10-08 — Learning Docs Follow-ups — Completed
+Two new learning topics in EN + RU — a line-by-line walkthrough of one pass (issue → rotating QR → scan → verify → log) and a thought experiment on pivoting to a chain of event venues — plus follow-up answers in `swiftui-architecture`, `passkit-wallet` and `popia-privacy`. Docs only.
+- Wallet in production: one pass, two channels (in-app `PC1` vs a short-lived Wallet token); for the club MVP Wallet stays a "card" without a gate barcode
+- Wallet web service endpoints, `PKPassLibrary` signatures and POPIA figures written from memory, not checked against primary sources; minimum iOS stays 17.0
+- Details: `context/features/learning-docs-followups-spec.md`
