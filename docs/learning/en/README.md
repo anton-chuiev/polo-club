@@ -56,6 +56,8 @@ Because the code changes every 30 seconds, a screenshot stops working within abo
 | 11 | [Push & Deep Links](push-deep-links.md) | `simctl push`, `poloclub://`, `HomeRouter`'s pending link, the main-actor delegate crash |
 | 12 | [POPIA & Privacy](popia-privacy.md) | Versioned per-purpose consent, withdrawal vs deletion, export, data minimisation |
 | 13 | [Testing](testing.md) | Swift Testing, protocol-seam mocks, real wire JSON, `Gate` / `Barrier` / `ManualSleeper`, XCUITest |
+| 14 | [One Pass, End to End](pass-qr-walkthrough.md) | Line-by-line walkthrough: credential issue → member signs and renders the QR → guard scans and verifies → scan log |
+| 15 | [Pivot: Hotels, Villas, Events](pivot-events-venues.md) | Thought experiment: what changes in security, the credential, the apps and POPIA if the club becomes a chain of event venues |
 
 ## How each file is structured
 
@@ -64,3 +66,5 @@ Because the code changes every 30 seconds, a screenshot stops working within abo
 3. **Decisions & trade-offs**: what we chose, what we rejected and why.
 4. **Gotchas we hit**: real bugs and surprises from the build.
 5. **Interview questions**: basic to senior, each with a short answer.
+
+The exceptions are topic 14 (a line-by-line walkthrough of one flow across several modules) and topic 15 (reasoning about a business-model change): they aren't technology overviews, so they have their own structure.

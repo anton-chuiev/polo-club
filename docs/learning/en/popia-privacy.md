@@ -20,6 +20,39 @@ PoloClub turns these into product rules:
 - account deletion;
 - personal data kept only in the Keychain, never in logs.
 
+## POPIA in five minutes
+
+**What it is.** The Protection of Personal Information Act (2013) is South Africa's data protection law, its counterpart to GDPR. Most of it has applied since 1 July 2020, with compliance required from 1 July 2021. The regulator is the **Information Regulator**. It applies to us because the club is in South Africa (`+27`, `Africa/Johannesburg`).
+
+**The gist in one sentence:** data is collected **for a clear purpose**, **in the amount needed**, on a **lawful basis**, **kept secure**, and the person **knows what happens to it and can access, correct or delete** it.
+
+**Personal information** is anything that identifies a specific person: name, phone number, ID number, number plate, photo, location, entry history. Unlike GDPR, POPIA also protects **juristic persons** (companies).
+
+### The eight conditions for lawful processing
+
+| # | Condition | In plain words | In PoloClub |
+|---|---|---|---|
+| 1 | **Accountability** | The company is responsible | Rules are written down in code and docs |
+| 2 | **Processing limitation** | A lawful basis and only the minimum needed | Consent per purpose; plates and photo dropped in policy v2 |
+| 3 | **Purpose specification** | The purpose is stated up front; data isn't kept longer than needed | The `accessControl` and `clubUpdates` purposes |
+| 4 | **Further processing limitation** | Data can't be reused for another purpose later | The scan log doesn't feed, say, marketing |
+| 5 | **Information quality** | Data is accurate and up to date | The server is the source of truth |
+| 6 | **Openness** | The person knows who collects data and why | The policy text on the consent screen |
+| 7 | **Security safeguards** | Technical and organisational measures | Keychain, nothing personal in logs, only a pass id in the gate log |
+| 8 | **Data subject participation** | The right to access, correct and delete one's data | The Privacy screen: export, account deletion |
+
+### What else to know
+
+- **Special personal information** (health, race, religion, biometrics, criminal record, etc.) has stricter rules. A photo used for face recognition is already biometric.
+- **Direct marketing** by push, SMS or email requires an explicit **opt-in**. That's why `clubUpdates` is a separate optional purpose, and notifications aren't requested without it.
+- **A breach** must be reported to the regulator and the people affected as soon as reasonably possible.
+- **Cross-border transfer** only to places with an adequate level of protection.
+- **Penalties**: fines of up to R10 million; serious offences can carry up to 10 years in prison.
+
+### Consent isn't the only lawful basis
+
+There are several: consent, performing a contract, a legal obligation, the company's legitimate interest, protecting the person's vital interests, a public function. PoloClub does everything through **consent** because it's clearer for a demo. Strictly speaking, though, a gate pass is **performing the membership contract**: the service is impossible without it, which is why `accessControl` is required. In a real product access control could rest on the contract, leaving consent for the optional parts: marketing, photos.
+
 ## How PoloClub uses it
 
 ### Consent model (Domain)
@@ -125,3 +158,12 @@ Everything here is online only, because there's no outbox for rights requests.
 
 12. **How would you handle a data-subject access request at scale?**
     An authenticated endpoint that compiles a machine-readable export from all systems, asynchronously if it's large, delivered securely, with an audit trail. Our `GET /members/me/export` is the synchronous MVP version.
+
+13. **Is consent the only lawful basis?**
+    No: there's also a contract, a legal obligation, legitimate interest, vital interests and a public function. The demo uses consent throughout for clarity; in production access control fits the membership contract better, leaving consent for marketing and photos.
+
+14. **Explain POPIA in 30 seconds.**
+    "POPIA is South Africa's counterpart to GDPR. Data is collected for a specific purpose, on a lawful basis and in the minimum amount, kept secure, and the person can access, correct and delete it. In PoloClub that's versioned consent per purpose with nothing pre-ticked, data only after consent, withdrawal kept separate from deletion, a data export, personal data only in the Keychain and never in logs, and a gate log that stores only the pass id. Push is a separate opt-in because POPIA requires explicit consent for electronic marketing."
+
+15. **How does POPIA differ from GDPR?**
+    In substance, barely: the same principles, data-subject rights and breach notification. The differences are in the details: GDPR fines of up to 4% of global turnover versus up to R10 million plus criminal liability in POPIA; the terminology (controller/processor versus responsible party/operator); and POPIA also protects companies.
