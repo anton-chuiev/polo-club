@@ -127,3 +127,9 @@ Interview-prep docs in `docs/learning/en` and `docs/learning/ru` (same structure
 - Every `path:line` checked against the source line; short paths that matched files in both apps were made full. Apple claims rechecked where new (Secure Enclave: P-256 + ML-KEM/ML-DSA, no Curve25519)
 - Line references are a snapshot of `main` on 2026-10-05
 - Details: `context/features/learning-docs-spec.md`
+
+### 2026-10-08 — Learning Docs Follow-ups — Completed
+Two new learning topics in EN + RU — a line-by-line walkthrough of one pass (issue → rotating QR → scan → verify → log) and a thought experiment on pivoting to a chain of event venues — plus follow-up answers in `swiftui-architecture`, `passkit-wallet` and `popia-privacy`. Docs only.
+- Wallet in production: one pass, two channels (in-app `PC1` vs a short-lived Wallet token); for the club MVP Wallet stays a "card" without a gate barcode
+- Wallet web service endpoints, `PKPassLibrary` signatures and POPIA figures written from memory, not checked against primary sources; minimum iOS stays 17.0
+- Details: `context/features/learning-docs-followups-spec.md`

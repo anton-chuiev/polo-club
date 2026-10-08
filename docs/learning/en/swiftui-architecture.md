@@ -118,6 +118,7 @@ Haptics use `.sensoryFeedback(trigger:)` (`PoloGuard/Presentation/Gate/GateView.
 
 7. **`NavigationStack(path:)` with `[UUID]` vs a `Route` enum: when to use which?**
    One destination type per stack → a typed array is simplest. Several destination types → a `Hashable` route enum or `NavigationPath`. The Updates stack only ever pushes announcement ids.
+   The path lives in `HomeRouter.updatesPath`, so a deep link simply sets `updatesPath = [id]`. Caveat: `navigationDestination(for: UUID.self)` catches **any** `UUID` in that stack. With a second destination type it's time for an `enum UpdatesRoute: Hashable`.
 
 8. **How do you show a UIKit controller (VisionKit, EventKitUI) in SwiftUI?**
    `UIViewControllerRepresentable`:
@@ -138,5 +139,63 @@ Haptics use `.sensoryFeedback(trigger:)` (`PoloGuard/Presentation/Gate/GateView.
 12. **How do you avoid expensive work on every SwiftUI re-render?**
     Cache derived results outside observation, keyed by their inputs (the window index plus the credential for the QR). Keep `body` cheap. Avoid creating `CIContext` or formatters per render.
 
+    In detail, with the QR (`PassViewModel.swift:45`, `134`). `ReadyPassView` is wrapped in `TimelineView(.periodic(by: 1))`, so `body` runs every second. Without a cache that would mean an Ed25519 signature, `CIQRCodeGenerator` and a new `CGImage` every second. Three ideas:
+    - **The key is every input of the result.** The QR depends on the window number and the credential, not the second, so it's computed once per 30 calls. The credential must be in the key: after a refresh the code must change within the same window (test `"A new credential gets a new code within the same window"`). A missing input in the key means a stale result.
+    - **`@ObservationIgnored` is required.** The cache is written while `body` is being computed. An observed write would tell SwiftUI to redraw: an extra pass, at worst a loop and "Modifying state during view update".
+    - **Expensive objects once.** `QRCodeGenerator` holds a `CIContext` and lives in a view model property.
+
+    Ed25519 is deterministic, so the cache doesn't change the result; it only saves work and keeps the image identity stable. The alternative is push: an observed property recomputed by a timer at the window boundary. Pull is used here because time already arrives from `TimelineView`.
+
 13. **What's the downside of closure-injected view models?**
     Long initialisers, and less discoverability than protocols. Also, the `[weak self]` captures in the coordinator must be right to avoid retain cycles between the coordinator and the view models it creates.
+
+14. **Why do view models get closures rather than repositories in their initialiser?**
+    The closures hold no logic; they're wiring: `refresh: { try await passes.refresh() }`. Reasons:
+    - PoloKit repositories are concrete `struct`s; swapping them in tests would need a protocol per repository. A closure is a ready-made seam: `{ throw .offline }` or a stub held on a `Gate`;
+    - a narrow interface: the view model sees only the operations it needs and can't, say, call `clear()`;
+    - outward navigation (`onUnauthorized`, `onAccepted`) without knowing the coordinator;
+    - gluing several sources: `PrivacyViewModel` works with consent, account and dataExport.
+
+    Where a substitute is unavoidable, protocols remain: `WalletService`, `CalendarService`, `readStore`.
+
+    **What it would look like with protocols.** The closures come in two kinds, and protocols split them apart:
+    - **Data** (`load`, `accept`, `refresh`): the coordinator does nothing but forward the call. With a repository protocol (`any ConsentRepository`) the view model calls it directly, and the coordinator only hands the object over at assembly.
+    - **Outward events** (`onAccepted`, `onUnauthorized`): the coordinator decides the reaction; that's its real job. Instead of closures, a delegate it conforms to:
+
+    ```swift
+    @MainActor
+    protocol ConsentFlowDelegate: AnyObject {
+        func consentDidAccept(_ record: ConsentRecord)
+        func sessionDidExpire() async
+    }
+
+    // ConsentViewModel
+    weak var delegate: (any ConsentFlowDelegate)?
+    // ...
+    delegate?.consentDidAccept(record)
+
+    extension AppCoordinator: ConsentFlowDelegate { ... }
+    ```
+
+    `weak` plays the role `[weak self]` plays today. The shared `sessionDidExpire` can move to a base protocol. A middle ground is a single closure with an enum: `onOutput: (Output) async -> Void`, where `enum Output { case accepted(ConsentRecord), unauthorized }`.
+
+    | | Closures (today) | Protocols |
+    |---|---|---|
+    | Data | the coordinator forwards every call | the view model calls the repository itself |
+    | Events | `on…` closures | a delegate or `Output`, still the coordinator |
+    | Tests | a stub closure inline | a mock class per protocol |
+    | Factory | 10–15 lines | 2–3 lines |
+
+    Navigation stays with the coordinator either way. Only the data wiring goes, and that's what makes it look all-powerful. Why it wasn't done: the repositories are concrete `struct`s, and moving to protocols means refactoring every view model and its tests for little gain in a demo.
+
+15. **Doesn't `AppCoordinator` have too much power? What happens as screens grow?**
+    It has three roles: view model factory, root routing and the session lifecycle (`signOut` clears 10+ stores). For eight screens and 250 lines that's a deliberate trade-off. Signs it won't scale: 11 closures for `PrivacyViewModel`, and the clean-up business logic sitting in the coordinator. The growth plan:
+    - child coordinators or per-flow factories (`HomeCoordinator`, `PrivacyFactory`), leaving `AppCoordinator` with root routing;
+    - a feature's closures grouped into a `PrivacyViewModel.Dependencies` struct: same testability, a short initialiser (like TCA's dependency clients);
+    - session clean-up moved into a service in `AppContainer` (e.g. `SessionTerminator`).
+
+16. **Why `.task(id: coordinator.route)` on the root view?**
+    To react to a route change with async work. In PoloGuard, `routeDidChange` starts the `SyncEngine` loop on the gate screen and stops it on sign-in. In PoloMember it asks for notification permission, rechecks the consent version and tells `HomeRouter` that Home is on screen (the pending deep link). Why not `didSet`: on launch with a saved session the route is set in `init`, where `didSet` doesn't fire, while `.task` runs on first appearance. `id:` restarts the task on every change and cancels the previous one; the async context comes for free.
+
+17. **Why does `UpdatesView` hold its view model as a `let`, not `@State`? Why `@Bindable var viewModel = viewModel` in `body`?**
+    `@State` means "this view owns the state". `UpdatesViewModel` is shared for the session and owned by the coordinator: the tab badge (`unreadCount`), notifications (`refresh()`) and the screen all use it. The other screens own their view models and keep them in `@State`. A `let` of an `@Observable` type can't produce bindings, and `.sheet(item: $viewModel.eventToAdd)` needs one. A `@Bindable` inside `body` is the documented way to get local bindings. A `@Bindable var viewModel` property would work the same; it's a matter of style.
